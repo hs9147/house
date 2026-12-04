@@ -722,6 +722,10 @@ def build_constraints(db: Session, project: Project) -> dict:
             f"A2A: {api}/a2a/agents/{{agent_name}}/task).",
             "문서에 주소를 적을 때는 위와 같이 **전체 URL**로 적는다 — 상대 경로(`/paas/...`)는 "
             "받는 쪽에서 기준을 알 수 없다.",
+            # 앱 화면의 사용자가 할 일을 알게 — 502 「call failed」로 뭉개면 기다리는 것 말고 할 일이 없다.
+            "게이트웨이가 **503 + `error: \"sso_expired\"`**를 주면 LLM 자격증명이 만료된 것이다 — 사용자 화면에 "
+            "`detail`(승인 주소가 든 문장)이나 `sso_login.verification_url`을 그대로 보여 주고, `Retry-After`초 뒤 "
+            "(또는 사용자가 승인했다고 할 때) 다시 시도한다. 일반 오류로 숨기거나 무한 재시도하지 않는다.",
             # 이 제약은 MCP get_constraints로 외주 빌더에게도 그대로 간다 — 구현하는 쪽이
             # 알아야 하는 사실이라 문서만이 아니라 제약에도 싣는다.
             "앱은 서브패스(`/{조직}/{프로젝트}/`) 아래에서 서비스되고 URL rewrite는 플랫폼이 "

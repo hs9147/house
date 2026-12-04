@@ -326,6 +326,43 @@ def start_sso_login(profile: str, log_dir: Path) -> dict:
         return result
 
 
+LOGIN_FIELDS = ("profile", "verification_url", "code_autofilled", "user_code")
+
+
+def login_for_expired(profile: str) -> dict | None:
+    """만료를 만난 **어느 경로에서든**(콘솔·게이트웨이·MCP·웹훅·작업 큐) 같은 로그인을 시작하고 승인 정보를 돌려준다.
+
+    진행 중인 로그인이 있으면 그것을 다시 쓴다(start_sso_login) — 앱 화면·에이전트·콘솔이 동시에 만료를 만나도 승인할
+    주소는 하나다. 서버 로그 꼬리 같은 내부 정보는 싣지 않는다(밖으로 나가는 응답에 실린다). 시작하지 못하면 None."""
+    try:
+        login = start_sso_login(profile, get_settings().resolved_repo_root / "logs")
+    except BedrockError:
+        return None
+    if not login.get("verification_url"):
+        return None
+    return {k: login[k] for k in LOGIN_FIELDS}
+
+
+def expired_text(profile: str, login: dict | None) -> str:
+    """사람이 그대로 읽을 안내 — 앱이 오류 문구만 보여 줘도 무엇을 하면 되는지 보이게 승인 주소를 문장에 넣는다."""
+    head = f"LLM 자격증명(AWS SSO · 프로필 '{profile}')이 만료됐습니다."
+    if not login:
+        return f"{head} 플랫폼 관리자에게 알려 주세요(서버에서 `{login_command(profile)}`)."
+    code = "" if login.get("code_autofilled") else f" (코드 {login.get('user_code', '')})"
+    return (f"{head} 이 주소에서 AWS 로그인 후 '허용'을 누르면 1분 안에 다시 됩니다: "
+            f"{login['verification_url']}{code}")
+
+
+def pending_logins() -> list[dict]:
+    """승인을 기다리는 로그인 — 시작된 경로와 상관없이. 콘솔이 이것을 받아 승인 창을 띄운다(웹훅·앱에서 만료가 나도
+    콘솔에 있는 사람이 승인할 수 있게). 끝났거나(승인·실패) 주소가 만료된(LOGIN_REUSE_SECONDS) 것은 뺀다."""
+    now = time.monotonic()
+    with _logins_lock:
+        alive = [r for proc, started, r in _logins.values()
+                 if proc.poll() is None and now - started < LOGIN_REUSE_SECONDS]
+    return [{k: r[k] for k in LOGIN_FIELDS} for r in alive]
+
+
 def _login_key(profile: str) -> str:
     """로그인을 묶는 열쇠 — SSO 토큰은 **SSO 세션마다 하나**다(sso_session, 구형은 sso_start_url). 같은 세션의
     프로필이 여럿이면 로그인 하나가 모두를 살린다 — 프로필마다 따로 띄우면 한 번이면 될 승인을 두 번 한다.

@@ -139,7 +139,11 @@ export class ApiError extends Error {
 
 /** SSO 토큰이 만료되면 서버가 로그인을 바로 시작하고 승인 주소를 실패 응답에 싣는다
  *  (app/api/llm.py provider_error). 어느 화면의 요청이든 같은 안내를 띄우도록 이벤트로 알린다. */
-export type SsoLogin = { profile: string; verification_url: string; code_autofilled: boolean; user_code: string };
+export type SsoLogin = {
+  profile: string; verification_url: string; code_autofilled: boolean; user_code: string;
+  /** 이 화면의 요청이 아니라 다른 경로(앱 게이트웨이·MCP·웹훅)에서 시작된 대기 중 로그인 — 탭을 저절로 열지 않는다 */
+  quiet?: boolean;
+};
 export const SSO_LOGIN_EVENT = 'paas:sso-login';
 
 /** 실패를 삼킨 응답(성공 포함)도 SSO 만료를 만났으면 서버가 로그인을 시작해 머리글에 싣는다
@@ -1030,6 +1034,8 @@ export const api = {
       log_path: string; log_tail: string;
     }>('POST', `/llm/aws/login?profile=${encodeURIComponent(profile)}`),
   // 자동 로그인 승인이 끝났는지 — 관리자가 아니어도 부른다(쓸 수 있는지만 답한다).
+  // 승인을 기다리는 서버 로그인 — 어디서 시작됐든(앱 게이트웨이·MCP·웹훅). SsoLoginNotice가 주기적으로 본다.
+  awsLoginPending: () => request<{ pending: SsoLogin[] }>('GET', '/llm/aws/login/pending'),
   awsLoginStatus: (profile: string) =>
     request<{ profile: string; ok: boolean }>('GET', '/llm/aws/login/status', undefined, { profile }),
   listAwsProfiles: () => request<{

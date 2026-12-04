@@ -9,6 +9,8 @@ from ..db import get_db
 from ..models import ApiKey, Module, Project
 from ..security import require_agent_key
 from ..services import a2a as a2a_service
+from ..services import bedrock
+from .llm import gateway_sso_response
 
 router = APIRouter(tags=["a2a_gateway"])
 
@@ -75,5 +77,8 @@ async def execute_a2a_task(
         )
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
+    except bedrock.SsoExpired as e:
+        # 에이전트 작업이 LLM을 부르다 만료를 만났다 — /proxy/llm과 같은 503 + 승인 정보(api/llm.gateway_sso_response)
+        return gateway_sso_response(db, key.name, e, f"/a2a/agents/{agent_name}/task")
     except Exception as e:
         raise HTTPException(status_code=502, detail=f"A2A Task execution via PaaS Gateway failed: {e}")

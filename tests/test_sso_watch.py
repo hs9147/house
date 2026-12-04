@@ -2,7 +2,8 @@
 
 LLM을 부르는 입구 대부분이 실패를 「LLM 호출 실패」 문구로 돌려주거나 삼킨다(에이전트 검토·배포 점검 조언 …).
 그래도 요청 중에 만료가 났으면 응답 머리글(x-paas-sso-login)에 승인 정보가 실린다 — 동기 엔드포인트(스레드)와
-비동기 둘 다. 브라우저가 없는 호출(MCP·게이트웨이)은 건너뛴다."""
+비동기 둘 다. MCP·게이트웨이·웹훅도 — 그 자리에 승인할 사람이 없어도 로그인을 시작해 두면 콘솔이 대기 중인 승인으로
+띄운다(/llm/aws/login/pending)."""
 import json
 
 import pytest
@@ -67,8 +68,15 @@ def test_swallowed_expiry_still_hands_the_login_to_the_browser(started):
     assert started == ["bedrock-dev", "bedrock-dev"]
 
 
-def test_no_header_without_expiry_or_without_a_browser(started):
+def test_no_header_without_expiry(started):
     c = _app()
     assert "x-paas-sso-login" not in c.get("/paas/api/v1/fine").headers
-    assert "x-paas-sso-login" not in c.get("/paas/api/v1/mcp/docs").headers   # 승인할 사람이 없다
     assert started == []
+
+
+def test_mcp_and_gateway_paths_start_the_login_too(started):
+    """예전에는 「브라우저가 없어 승인할 사람이 없다」며 건너뛰어, 앱·에이전트에서 만료가 나면 아무도 로그인을
+    시작하지 않았다. 이제 시작해 두고 머리글도 싣는다."""
+    r = _app().get("/paas/api/v1/mcp/docs")
+    assert json.loads(r.headers["x-paas-sso-login"])["profile"] == "bedrock-dev"
+    assert started == ["bedrock-dev"]

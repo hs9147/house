@@ -14,6 +14,8 @@ resources/prompts, 세션 재개(Mcp-Session-Id)는 양쪽 모두 범위 밖이�
 """
 from typing import Callable
 
+from . import bedrock
+
 PROTOCOL_VERSION = "2024-11-05"
 SERVER_VERSION = "0.1.0"
 
@@ -79,5 +81,10 @@ def dispatch(
             body = call(name, params.get("arguments") or {})
         except McpToolError as e:
             return error(req_id, str(e))
+        except bedrock.SsoExpired as e:
+            # 도구가 LLM을 부르다 SSO 만료를 만났다 — 500 「서버 오류」 대신 도구 결과로 승인 주소를 돌려준다. 에이전트는
+            # 이 문장을 사람에게 보여 줄 수 있다(로그인은 사람이 한다). 진행 중인 로그인이 있으면 그 주소다.
+            text = bedrock.expired_text(e.profile, bedrock.login_for_expired(e.profile))
+            return ok(req_id, {"content": [{"type": "text", "text": text}], "isError": True})
         return ok(req_id, text_result(body))
     return error(req_id, f"unknown method: {method}", METHOD_NOT_FOUND)

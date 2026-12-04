@@ -7,6 +7,7 @@ import asyncio
 import json
 
 from fastapi import APIRouter, Depends, HTTPException
+from fastapi.responses import JSONResponse
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -79,6 +80,25 @@ def provider_error(db: Session, actor: str, e: Exception, message: str = "") -> 
 
 
 SSO_LOGIN_HEADER = "x-paas-sso-login"
+SSO_RETRY_AFTER_SECONDS = 60
+
+
+def gateway_sso_response(db: Session, actor: str, e: "bedrock.SsoExpired", route: str) -> JSONResponse:
+    """앱·에이전트가 부르는 게이트웨이(/proxy/llm·/a2a)에서 SSO가 만료됐을 때의 응답 — **503 + 승인 정보**.
+
+    콘솔의 provider_error와 같은 로그인을 시작하되, 응답 모양은 앱이 읽기 쉽게 정한다:
+      - detail: 승인 주소가 든 문장 — 앱이 오류 문구만 그대로 보여 줘도 사람이 무엇을 할지 안다
+      - error: "sso_expired", sso_login: {profile, verification_url, user_code, code_autofilled} — 앱이 자기 화면에 띄울 때
+      - Retry-After — 승인하면 다시 된다(앱의 재시도가 승인 뒤에 성공하게). 503이라 일시 오류로 재시도하는 앱도 있다
+    머리글(x-paas-sso-login)은 미들웨어가 싣는다. 승인한 사람의 AWS 계정으로 서버 토큰이 발급된다."""
+    login = bedrock.login_for_expired(e.profile)
+    audit.record(db, actor, "aws.sso.login.auto", e.profile, {"url_found": bool(login), "route": route})
+    return JSONResponse(status_code=503, headers={"Retry-After": str(SSO_RETRY_AFTER_SECONDS)}, content={
+        "detail": bedrock.expired_text(e.profile, login),
+        "error": "sso_expired",
+        "sso_login": login,
+        "retry_after": SSO_RETRY_AFTER_SECONDS,
+    })
 
 
 class SsoWatchMiddleware:
@@ -88,16 +108,19 @@ class SsoWatchMiddleware:
     provider_error를 부르는 입구는 7곳뿐이었고, LLM을 부르는 나머지(기동 스크립트 작성·배포 원인 분석·에이전트
     검토·배포 점검 조언·기획 조언·작업 지시 생성·정보 업데이트 분석 …)는 만료를 「LLM 호출 실패」 문구로만
     돌려주거나 삼켜, 로그인이 필요하다는 사실이 묻혔다. 입구마다 고치면 새 입구가 또 빠진다 — 여기서 한 번에 잡는다.
-    브라우저가 없는 호출(MCP·앱 게이트웨이·웹훅)은 승인할 사람이 없어 건너뛴다. 순수 ASGI(RouteTagMiddleware와 같다)."""
 
-    SKIP = ("/paas/api/v1/mcp", "/paas/api/v1/proxy", "/paas/webhooks")
+    **모든 경로에서 잡는다** — MCP·앱 게이트웨이(/proxy·/a2a)·웹훅도. 예전에는 「브라우저가 없어 승인할 사람이 없다」며
+    건너뛰었는데, 그러면 배포 앱(negowith 등)의 화면에는 502 「LLM proxy call failed」만 남고 아무도 로그인을 시작하지
+    않았다. 이제 로그인을 시작해 두고(진행 중이면 그것을 쓴다) 머리글도 싣는다 — 앱은 이 머리글이나 본문의
+    sso_login(api/proxy_gateway)을 자기 화면에 띄울 수 있고, 띄우지 않아도 콘솔이 대기 중인 승인으로 보여 준다
+    (/llm/aws/login/pending). 순수 ASGI(RouteTagMiddleware와 같다)."""
 
     def __init__(self, app):
         self.app = app
 
     async def __call__(self, scope, receive, send):
         path = str(scope.get("path") or "")
-        if scope.get("type") != "http" or path.startswith(self.SKIP):
+        if scope.get("type") != "http":
             await self.app(scope, receive, send)
             return
         import anyio  # noqa: PLC0415
@@ -271,6 +294,16 @@ def aws_sso_login_status(profile: str, _: ApiKey = Depends(require_api_key)):
     있는지만 답한다.
     """
     return {"profile": profile, "ok": bool(bedrock.profile_status(profile).get("ok"))}
+
+
+@router.get("/llm/aws/login/pending")
+def aws_sso_login_pending(_: ApiKey = Depends(require_api_key)):
+    """승인을 기다리는 서버 로그인 — **어디서 시작됐든**(앱 게이트웨이·MCP·웹훅·작업 큐). 콘솔이 주기적으로 받아 기존 승인
+    창(SsoLoginNotice)으로 띄운다. 만료를 만난 곳에 사람이 없어도(웹훅·에이전트) 콘솔에 있는 사람이 승인하게.
+
+    누구나 부른다 — 승인 주소는 이미 실패한 요청을 낸 사람(관리자가 아닐 수 있다)에게도 나가는 값이고, 서버 계정 구성
+    (프로필 목록·리전)은 싣지 않는다. 승인한 사람의 AWS 계정으로 서버 토큰이 발급된다(provider_error와 같다)."""
+    return {"pending": bedrock.pending_logins()}
 
 
 @router.get("/llm/aws/models")

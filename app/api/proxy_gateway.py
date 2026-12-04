@@ -8,8 +8,9 @@ from sqlalchemy.orm import Session
 from .. import audit
 from ..db import get_db
 from ..models import ApiKey, LlmProvider, Module, ModuleBinding
+from .llm import gateway_sso_response
 from ..security import app_key_project, decrypt_value, require_agent_key, viewer_org_ids
-from ..services import egress
+from ..services import bedrock, egress
 from ..services import llm as llm_service
 from ..services import modules as modules_service
 
@@ -42,6 +43,9 @@ def proxy_llm_call(
         reply = llm_service.chat_completion(provider, messages, db=db)
         audit.record(db, key.name, "proxy.llm.call", provider.name, {"model": provider.model})
         return {"reply": reply, "provider": provider.name, "model": provider.model}
+    except bedrock.SsoExpired as e:
+        # 앱 화면에도 승인 주소가 가게 — 502 「call failed」만 돌려주면 앱 사용자는 기다리는 것 말고 할 일이 없다.
+        return gateway_sso_response(db, key.name, e, "/proxy/llm")
     except Exception as e:
         raise HTTPException(status_code=502, detail=f"PaaS LLM proxy call failed: {e}")
 
