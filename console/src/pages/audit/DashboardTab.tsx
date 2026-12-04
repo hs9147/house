@@ -127,6 +127,16 @@ export default function DashboardTab() {
                 + (r.cost_usd !== null ? ` · ${usd(r.cost_usd)}` : ''),
             }))} />
 
+            <h3>사용자별</h3>
+            {/* 호출을 낸 사람·앱 키 — Bedrock은 승인자 한 사람의 자격증명으로 서명하므로 AWS CloudTrail에는 모든 호출이
+                그 사람으로 남는다. 호출별 사용자는 여기서 본다(docs/llm-per-user-sso.md). */}
+            <BarList rows={(t.by_actor ?? []).map((a) => ({
+              label: a.key,
+              value: a.calls,
+              hint: `실패 ${fmt(a.failed)} · 평균 ${fmt(a.avg_ms)}ms · 토큰 ${fmt(a.tokens)}`
+                + (a.cost_usd !== null ? ` · ${usd(a.cost_usd)}` : ''),
+            }))} />
+
             {t.signals.length > 0 && (
               <>
                 <h3>실패 신호</h3>
@@ -319,6 +329,7 @@ export default function DashboardTab() {
                       <th>시각</th>
                       <th>모델</th>
                       <th>경로</th>
+                      <th>사용자</th>
                       <th>사유</th>
                     </tr>
                   </thead>
@@ -331,6 +342,7 @@ export default function DashboardTab() {
                           {f.route || '-'}
                           {f.path && f.path !== 'chat.completions' && ` (${f.path})`}
                         </td>
+                        <td style={{ fontSize: 11 }}>{f.actor || '-'}</td>
                         <td className="mono" style={{ fontSize: 11 }}>{f.error || '-'}</td>
                       </tr>
                     ))}

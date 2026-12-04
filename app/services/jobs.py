@@ -24,4 +24,5 @@ def submit(fn, *args, **kwargs) -> Future:
     from . import telemetry  # noqa: PLC0415
 
     name = f"{fn.__module__.rsplit('.', 1)[-1]}.{getattr(fn, '__name__', 'job').lstrip('_')}"
-    return _get_executor().submit(telemetry.run_as, name, fn, *args, **kwargs)
+    # 맡긴 사람도 함께 — 작업 안의 LLM 호출이 「누가 시작한 작업인지」를 잃지 않게(llm_calls.actor)
+    return _get_executor().submit(telemetry.run_for, telemetry.actor(), name, fn, *args, **kwargs)

@@ -696,6 +696,8 @@ export interface LlmTelemetry {
             tier: string; effective: string; meters: Record<string, string> }[];
   by_model: LlmCallBucket[];
   by_route: LlmCallBucket[];
+  /** 누가 냈는지 — 사람 이메일·앱 키(app-…)·작업을 맡긴 사람. Bedrock은 승인자 한 사람으로 서명해 CloudTrail로는 못 나눈다. */
+  by_actor: LlmCallBucket[];
   /** 프롬프트 판(「모듈.상수@해시」)별 — 같은 이름에 해시가 둘이면 고친 앞뒤다. signals는 실패 신호 수. */
   by_prompt: (LlmCallBucket & { signals: number })[];
   /** 응답을 받은 뒤에 안 실패(JSON 아님·지어낸 주소·맞지 않는 동작)별 호출 수. */
@@ -743,6 +745,7 @@ export interface LlmTelemetry {
     route: string;
     path: string;
     error: string | null;
+    actor: string;
   }[];
 }
 

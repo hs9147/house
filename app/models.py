@@ -806,6 +806,10 @@ class LlmCallLog(Base):
     route: Mapped[str] = mapped_column(String(128), default="")
     # 요청 밖(작업 큐·스케줄러)에서 온 호출의 기능 이름 — 경로가 없어 모두 「(요청 밖)」으로 뭉쳤다(telemetry.feature).
     feature: Mapped[str] = mapped_column(String(64), default="")
+    # 누가 낸 호출인지 — 사람 이메일·앱 키 이름(app-…)·개인 MCP 토큰 주인. 작업 큐는 맡긴 사람(telemetry.run_for).
+    # 비면 사람이 없는 호출(스케줄러·웹훅). Bedrock은 지금 승인자 한 사람의 자격증명으로 서명하므로 CloudTrail에는
+    # 이 사람이 남지 않는다 — 호출별 사용자는 여기서 본다(docs/llm-per-user-sso.md).
+    actor: Mapped[str] = mapped_column(String(255), default="", index=True)
     # 어느 프롬프트의 어느 판으로 나갔는지 — 「모듈.상수@템플릿 해시」(telemetry.prompt_of). 고친 뒤를 견주는 열이다.
     prompt: Mapped[str] = mapped_column(String(96), default="")
     # 응답을 받은 뒤에 안 실패 신호 — JSON이 아님·지어낸 주소·화면에 맞지 않는 동작 등(telemetry.signal)

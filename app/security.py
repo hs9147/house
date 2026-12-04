@@ -253,13 +253,21 @@ def require_api_key(
         # 플랫폼의 MCP 클라이언트가 플랫폼의 MCP 서버에 401로 막힌다(실측 확인).
         # (플랫폼이 만드는 키에는 점이 없다 — secrets.token_urlsafe.)
         if token.count(".") == 2:
-            return authenticate_bearer(token)
+            return _noted(authenticate_bearer(token))
         x_api_key = token
     if not x_api_key:
         raise HTTPException(status_code=401, detail="x-api-key header required")
     key = resolve_token(db, x_api_key)
     if key is None:
         raise HTTPException(status_code=401, detail="invalid api key")
+    return _noted(key)
+
+
+def _noted(key: ApiKey) -> ApiKey:
+    """인증된 주체를 이 요청의 관측 그릇에 적는다 — 그 안의 LLM 호출이 llm_calls.actor로 남는다."""
+    from .services import telemetry  # noqa: PLC0415 — 순환 import 회피
+
+    telemetry.note_actor(key.name or "")
     return key
 
 
@@ -369,12 +377,12 @@ def _agent_subject(request: Request, token: str, x_api_key: str, authorization: 
             email, is_admin = mcp_oauth.verify(db, token, request.url.path)
         except mcp_oauth.OAuthError as e:
             raise HTTPException(status_code=401, detail=e.description) from e
-        return ApiKey(name=email, key_hash="", is_admin=is_admin)
+        return _noted(ApiKey(name=email, key_hash="", is_admin=is_admin))
     if token and token.count(".") != 2:
         # JWT가 아니면 개인 MCP 토큰일 수 있다 — 아니면 아래 공통 판정으로 떨어진다.
         subject = resolve_mcp_token(db, token)
         if subject is not None:
-            return subject
+            return _noted(subject)
     return require_api_key(x_api_key=x_api_key, authorization=authorization, db=db)
 
 

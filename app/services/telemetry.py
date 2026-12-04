@@ -43,6 +43,10 @@ _turn: contextvars.ContextVar[str] = contextvars.ContextVar("paas_llm_turn", def
 _hints: contextvars.ContextVar[dict | None] = contextvars.ContextVar("paas_llm_hints", default=None)
 # 요청 밖에서 온 호출의 기능 이름(작업 큐의 함수·스케줄러 job) — 경로(_route)가 없는 호출을 가른다.
 _feature: contextvars.ContextVar[str] = contextvars.ContextVar("paas_feature", default="")
+# 누가 낸 호출인지(사람 이메일·앱 키 이름) — 요청마다 그릇을 열고(RouteTagMiddleware) 인증이 채운다(note_actor).
+# 변수가 아니라 **객체**에 적는 까닭: 인증은 동기 의존성이라 스레드(컨텍스트 사본)에서 돈다 — 사본에서 바꾼 변수는
+# 엔드포인트에 보이지 않지만 같은 객체는 보인다(bedrock._expired_seen과 같은 방식).
+_actor_box: contextvars.ContextVar[dict | None] = contextvars.ContextVar("paas_actor", default=None)
 # 이 흐름에서 마지막으로 끝난 호출(llm_calls.id) — 응답을 읽다 안 실패 신호(signal)를 붙일 자리.
 _last_call: contextvars.ContextVar[int | None] = contextvars.ContextVar("paas_last_call", default=None)
 
@@ -59,6 +63,19 @@ _tracer_cache: object = _UNSET
 
 def set_route(route: str) -> None:
     _route.set(route)
+
+
+def note_actor(name: str) -> None:
+    """이 요청의 주체를 적는다(security가 인증 직후 부른다). 요청 밖(그릇이 없음)에서는 아무 일도 하지 않는다."""
+    box = _actor_box.get()
+    if box is not None and name:
+        box["actor"] = name[:255]
+
+
+def actor() -> str:
+    """지금 흐름의 주체 — 없으면 빈 문자열(스케줄러·웹훅처럼 사람이 없는 호출)."""
+    box = _actor_box.get()
+    return (box or {}).get("actor", "")
 
 
 def _tracer():
@@ -88,6 +105,33 @@ def run_as(name: str, fn, *args, **kwargs):
     """작업 큐가 쓴다 — fn을 그 기능 이름 아래에서 돌린다."""
     with feature(name):
         return fn(*args, **kwargs)
+
+
+def run_for(actor_name: str, name: str, fn, *args, **kwargs):
+    """작업 큐가 쓴다 — 그 작업을 맡긴 사람(요청의 주체)을 작업 안의 호출에도 남긴다. 작업은 요청이 끝난 뒤 다른
+    스레드에서 돌아 요청의 그릇을 볼 수 없다 — 맡길 때 읽어 둔 이름으로 새 그릇을 연다."""
+    token = _actor_box.set({"actor": actor_name[:255]} if actor_name else None)
+    try:
+        return run_as(name, fn, *args, **kwargs)
+    finally:
+        _actor_box.reset(token)
+
+
+_METADATA_UNSAFE = re.compile(r"[^a-zA-Z0-9\s:_@$#=/+,\-.]")
+
+
+def request_metadata() -> dict:
+    """Bedrock Converse의 requestMetadata — 호출마다 누가·어디서·무엇으로(모델 호출 로그에서 거를 수 있다).
+
+    AWS 규칙: 최대 16쌍, 키·값 256자, 글자는 영숫자와 공백·`:_@$#=/+,-.`만. 한글 등은 지운다. 빈 값은 싣지 않는다.
+    CloudTrail에는 남지 않는다(그쪽은 서명한 자격증명 — docs/llm-per-user-sso.md)."""
+    raw = {"paas_user": actor(), "paas_route": _route.get(), "paas_feature": _feature.get()}
+    out = {}
+    for key, value in raw.items():
+        clean = _METADATA_UNSAFE.sub("", value or "")[:256].strip()
+        if clean:
+            out[key] = clean
+    return out
 
 
 def signal(name: str) -> None:
@@ -309,7 +353,7 @@ def llm_call(provider: str, model: str, path: str, tool_round: int = 0, prompt: 
     row: dict = {
         "provider": provider[:64], "model": model[:128], "path": path,
         "route": _route.get()[:128], "tool_round": tool_round, "turn_id": _turn.get(),
-        "feature": _feature.get(), "prompt": prompt[:96],
+        "feature": _feature.get(), "prompt": prompt[:96], "actor": actor(),
     }
     token = _current.set(row)
     started = time.monotonic()
@@ -415,6 +459,7 @@ class RouteTagMiddleware:
     async def __call__(self, scope, receive, send):
         if scope.get("type") == "http":
             set_route(normalize_route(scope.get("path") or ""))
+            _actor_box.set({"actor": ""})   # 이 요청의 그릇 — 인증이 채운다(note_actor)
         await self.app(scope, receive, send)
 
 

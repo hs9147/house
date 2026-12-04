@@ -31,6 +31,9 @@ _RECENT_TURNS = 20
 _TOOL_RESULT_BINS = ((0, 10_000, "1만 미만"), (10_000, 50_000, "1만~5만"), (50_000, None, "5만 이상"))
 
 
+_NO_ACTOR = "(사람 없음 — 스케줄러·웹훅)"
+
+
 def _label(row) -> str:
     """호출이 온 곳 — 화면(요청 경로), 없으면 기능 이름(작업 큐·스케줄러), 둘 다 없으면 「(요청 밖)」."""
     return row.route or row.feature or "(요청 밖)"
@@ -108,6 +111,7 @@ def llm_summary(
 
     by_model: dict = {}
     by_route: dict = {}
+    by_actor: dict = {}
     by_prompt: dict = {}
     signals: dict[str, int] = {}
     by_day: dict = {}
@@ -124,6 +128,7 @@ def llm_summary(
             priced += 1
         _bucket(by_model, f"{r.provider} / {r.model}", r, cost)
         _bucket(by_route, _label(r), r, cost)
+        _bucket(by_actor, r.actor or _NO_ACTOR, r, cost)
         if r.prompt:
             _bucket(by_prompt, r.prompt, r, cost)
             by_prompt[r.prompt]["signals"] = by_prompt[r.prompt].get("signals", 0) + len(r.signals or [])
@@ -148,6 +153,8 @@ def llm_summary(
         "prices": [{"provider": name, **price} for name, price in sorted(prices.items()) if price],
         "by_model": _ranked(by_model),
         "by_route": _ranked(by_route)[:12],
+        # 누가 냈는지 — 사람 이메일·앱 키(app-…). Bedrock은 승인자 한 사람으로 서명해 CloudTrail로는 나눌 수 없다.
+        "by_actor": _ranked(by_actor)[:20],
         # 프롬프트 판별 — 같은 이름에 해시가 둘이면 고친 앞뒤다. 호출당 토큰·실패·신호를 견준다.
         "by_prompt": [{**c, "signals": by_prompt[c["key"]].get("signals", 0)} for c in _ranked(by_prompt)][:20],
         # 응답을 받은 뒤에 안 실패(JSON 아님·지어낸 주소·맞지 않는 동작) — 실패율에 잡히지 않는 실패다
@@ -158,7 +165,7 @@ def llm_summary(
         # 최근 실패 — 사유를 그 자리에 보여 준다(실패율만 보면 무엇을 고칠지 알 수 없다).
         "failures": [
             {"at": r.created_at.isoformat(), "model": r.model, "provider": r.provider,
-             "route": _label(r), "path": r.path, "error": r.error}
+             "route": _label(r), "path": r.path, "error": r.error, "actor": r.actor or _NO_ACTOR}
             for r in rows if not r.ok
         ][:20],
     }

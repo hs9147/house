@@ -605,6 +605,16 @@ def _body(messages: list[dict], tools: list[dict] | None, cache: bool) -> bytes:
             body["toolConfig"]["tools"].append(_CACHE_POINT)
     if cache and tools and converse_messages:
         converse_messages[-1]["content"].append(_CACHE_POINT)
+    # 호출마다 누가·어디서 — Bedrock 모델 호출 로그에서 거를 수 있다(CloudTrail에는 남지 않는다: 그쪽은 서명한
+    # 자격증명이다). 관측이 실패해도 호출은 나간다.
+    try:
+        from . import telemetry  # noqa: PLC0415
+
+        meta = telemetry.request_metadata()
+    except Exception:  # noqa: BLE001
+        meta = {}
+    if meta:
+        body["requestMetadata"] = meta
     return json.dumps(body, ensure_ascii=False).encode("utf-8")
 
 
