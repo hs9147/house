@@ -44,10 +44,10 @@ const GIT_ACTION_LABEL: Record<string, string> = {
 
 // 작업 지시 상태 — 외부 빌더가 MCP로 갱신하고, 콘솔은 표시만 한다(읽기 전용).
 const TASK_STATUS: { key: BuildTaskOut['status']; label: string; color: string }[] = [
-  { key: 'pending', label: '대기', color: '#94a3b8' },
-  { key: 'in_progress', label: '진행', color: '#38bdf8' },
-  { key: 'done', label: '완료', color: '#10b981' },
-  { key: 'blocked', label: '차단', color: '#f59e0b' },
+  { key: 'pending', label: '대기', color: 'var(--slate)' },
+  { key: 'in_progress', label: '진행', color: 'var(--sky)' },
+  { key: 'done', label: '완료', color: 'var(--emerald)' },
+  { key: 'blocked', label: '차단', color: 'var(--amber)' },
 ];
 
 const COMPLIANCE_RULE_LABEL: Record<string, string> = {
@@ -553,7 +553,7 @@ export default function AgentPlanning() {
       <div className="panel">
         <div className="row" style={{ alignItems: 'center', gap: 10 }}>
           <h2 style={{ margin: 0 }}>🧭 에이전트 기획 (Agent Planning)</h2>
-          <span style={{ fontSize: 12, padding: '2px 8px', borderRadius: 4, background: 'rgba(56, 189, 248, 0.15)', color: '#38bdf8', border: '1px solid rgba(56, 189, 248, 0.3)' }}>
+          <span style={{ fontSize: 12, padding: '2px 8px', borderRadius: 4, background: 'color-mix(in srgb, var(--sky) 15%, transparent)', color: 'var(--sky)', border: '1px solid color-mix(in srgb, var(--sky) 30%, transparent)' }}>
             기획 단계 순차 수행 · 산출물 Gitea 저장
           </span>
           {foldIntro && session && (
@@ -635,7 +635,7 @@ export default function AgentPlanning() {
               어느 파일 때문인지 함께 보여 준다. */}
           {me.data?.is_admin && advice && (
             <div style={{ margin: '8px 0 12px', padding: 10, borderRadius: 8,
-                          background: 'rgba(255,255,255,0.03)' }}>
+                          background: 'color-mix(in srgb, var(--ink) 3%, transparent)' }}>
               <div className="mutedtext" style={{ fontSize: 12, marginBottom: 6 }}>
                 검토한 레포 {advice.inspected.length}개
                 {advice.skipped.length > 0 && (
@@ -657,8 +657,8 @@ export default function AgentPlanning() {
                     style={{
                       fontSize: 10, padding: '1px 6px', borderRadius: 4, marginRight: 6,
                       background: p.kind === 'common_constraint'
-                        ? 'rgba(16,185,129,0.2)' : 'rgba(245,158,11,0.2)',
-                      color: p.kind === 'common_constraint' ? '#10b981' : '#f59e0b',
+                        ? 'color-mix(in srgb, var(--emerald) 20%, transparent)' : 'color-mix(in srgb, var(--amber) 20%, transparent)',
+                      color: p.kind === 'common_constraint' ? 'var(--emerald)' : 'var(--amber)',
                     }}
                   >
                     {p.kind === 'common_constraint' ? '공통 제약사항' : `단계 프롬프트 · ${p.stage}`}
@@ -771,7 +771,7 @@ export default function AgentPlanning() {
                 </thead>
                 <tbody>
                   {visible.map((r) => (
-                    <tr key={r.id} style={{ background: session?.id === r.id ? 'rgba(56, 189, 248, 0.08)' : undefined }}>
+                    <tr key={r.id} style={{ background: session?.id === r.id ? 'color-mix(in srgb, var(--sky) 8%, transparent)' : undefined }}>
                       <td className="mono">#{r.id}</td>
                       <td>{r.project_name}</td>
                       <td className="mono" style={{ fontSize: 12 }}>{r.branch}</td>
@@ -880,12 +880,12 @@ export default function AgentPlanning() {
                   )}
                 </div>
                 {compliance && (compliance.findings.length === 0 ? (
-                  <p style={{ fontSize: 13, color: '#10b981' }}>✅ 위반 없음 — 제약을 지켰습니다.</p>
+                  <p style={{ fontSize: 13, color: 'var(--emerald)' }}>✅ 위반 없음 — 제약을 지켰습니다.</p>
                 ) : (
                   <>
                     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
                       {Object.entries(compliance.summary).map(([rule, count]) => (
-                        <span key={rule} style={{ fontSize: 11, padding: '2px 8px', borderRadius: 4, background: 'rgba(239, 68, 68, 0.15)', color: '#ef4444', border: '1px solid rgba(239, 68, 68, 0.3)' }}>
+                        <span key={rule} style={{ fontSize: 11, padding: '2px 8px', borderRadius: 4, background: 'color-mix(in srgb, var(--danger) 15%, transparent)', color: 'var(--danger)', border: '1px solid color-mix(in srgb, var(--danger) 30%, transparent)' }}>
                           {COMPLIANCE_RULE_LABEL[rule] ?? rule} {count}건
                         </span>
                       ))}
@@ -918,7 +918,7 @@ export default function AgentPlanning() {
             <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
               <h3 style={{ margin: 0 }}>
                 {STAGES.find((s) => s.key === activeStage)?.label} 단계
-                {isConfirmed(activeStage) && <span style={{ color: '#10b981', fontSize: 13 }}> · 확정됨 ({artifactOf(activeStage)?.commit_sha?.substring(0, 7)})</span>}
+                {isConfirmed(activeStage) && <span style={{ color: 'var(--emerald)', fontSize: 13 }}> · 확정됨 ({artifactOf(activeStage)?.commit_sha?.substring(0, 7)})</span>}
               </h3>
               <span className="mutedtext" style={{ fontSize: 12 }}>
                 저장 경로 <span className="mono">{artifactOf(activeStage)?.repo_path}</span>
@@ -934,7 +934,7 @@ export default function AgentPlanning() {
                       style={{
                         alignSelf: m.role === 'user' ? 'flex-end' : 'flex-start',
                         maxWidth: '90%',
-                        background: m.role === 'user' ? 'rgba(59, 130, 246, 0.15)' : 'var(--panel-bg)',
+                        background: m.role === 'user' ? 'color-mix(in srgb, var(--blue) 15%, transparent)' : 'var(--panel-bg)',
                         border: '1px solid var(--border)',
                         borderRadius: 8,
                         padding: 12,
@@ -949,7 +949,7 @@ export default function AgentPlanning() {
                         <div
                           style={{
                             marginBottom: 8, padding: '6px 8px', borderRadius: 6, fontSize: 12,
-                            background: 'rgba(245, 158, 11, 0.15)', color: '#f59e0b',
+                            background: 'color-mix(in srgb, var(--amber) 15%, transparent)', color: 'var(--amber)',
                           }}
                         >
                           ⚠️ 응답이 길이 제한에서 잘렸습니다 — 아래 산출물은 <b>문장 중간에서
@@ -961,7 +961,7 @@ export default function AgentPlanning() {
                         <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginBottom: 8 }}>
                           <span className="mutedtext" style={{ fontSize: 11 }}>참조된 도구:</span>
                           {m.usedModules.map((mod) => (
-                            <span key={mod} style={{ fontSize: 10, padding: '1px 6px', borderRadius: 4, background: 'rgba(56, 189, 248, 0.2)', color: '#38bdf8' }}>{mod}</span>
+                            <span key={mod} style={{ fontSize: 10, padding: '1px 6px', borderRadius: 4, background: 'color-mix(in srgb, var(--sky) 20%, transparent)', color: 'var(--sky)' }}>{mod}</span>
                           ))}
                         </div>
                       )}
@@ -969,7 +969,7 @@ export default function AgentPlanning() {
                         <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginBottom: 8 }}>
                           <span className="mutedtext" style={{ fontSize: 11 }}>이번에 바인딩된 도구:</span>
                           {m.boundModules.map((mod) => (
-                            <span key={mod} style={{ fontSize: 10, padding: '1px 6px', borderRadius: 4, background: 'rgba(16, 185, 129, 0.2)', color: '#10b981' }}>🔗 {mod}</span>
+                            <span key={mod} style={{ fontSize: 10, padding: '1px 6px', borderRadius: 4, background: 'color-mix(in srgb, var(--emerald) 20%, transparent)', color: 'var(--emerald)' }}>🔗 {mod}</span>
                           ))}
                         </div>
                       )}
@@ -977,7 +977,7 @@ export default function AgentPlanning() {
                         <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginBottom: 8 }}>
                           <span className="mutedtext" style={{ fontSize: 11 }}>자동 참조된 파일:</span>
                           {m.contextFiles.map((f) => (
-                            <span key={f} className="mono" style={{ fontSize: 10, padding: '1px 6px', borderRadius: 4, background: 'rgba(148, 163, 184, 0.2)' }}>{f}</span>
+                            <span key={f} className="mono" style={{ fontSize: 10, padding: '1px 6px', borderRadius: 4, background: 'color-mix(in srgb, var(--slate) 20%, transparent)' }}>{f}</span>
                           ))}
                         </div>
                       )}
@@ -1048,7 +1048,7 @@ export default function AgentPlanning() {
                   </div>
                 )}
                 {mergeResult && (
-                  <p style={{ fontSize: 12, marginTop: 6, color: mergeResult.action === 'merged' ? '#10b981' : '#f59e0b' }}>
+                  <p style={{ fontSize: 12, marginTop: 6, color: mergeResult.action === 'merged' ? 'var(--emerald)' : 'var(--amber)' }}>
                     {mergeResult.branch} → {GIT_ACTION_LABEL[mergeResult.action] ?? mergeResult.action}
                     {mergeResult.pull_request_url && (
                       <> · <a href={mergeResult.pull_request_url} target="_blank" rel="noreferrer">PR 열기</a></>
@@ -1071,8 +1071,8 @@ export default function AgentPlanning() {
                     {taskSync.base_ref ? (
                       <>
                         <span className="mono">{taskSync.base_ref}</span> 기준 ·
-                        <span style={{ color: '#10b981' }}> 반영 {taskSync.merged}건</span> ·
-                        <span style={{ color: '#f59e0b' }}> 머지 대기 {taskSync.pending}건</span>
+                        <span style={{ color: 'var(--emerald)' }}> 반영 {taskSync.merged}건</span> ·
+                        <span style={{ color: 'var(--amber)' }}> 머지 대기 {taskSync.pending}건</span>
                         {(taskSync.doc_updated ?? []).length > 0 && (
                           <> · 문서에서 본문 갱신 {(taskSync.doc_updated ?? []).map((n) => `#${n}`).join(', ')}</>
                         )}
@@ -1082,7 +1082,7 @@ export default function AgentPlanning() {
                         {taskSync.unmatched > 0 && (
                           <>
                             {' · '}
-                            <span style={{ color: '#94a3b8' }}>
+                            <span style={{ color: 'var(--slate)' }}>
                               근거 없음 {taskSync.unmatched}건
                             </span>
                             <span className="mutedtext">
@@ -1123,7 +1123,7 @@ export default function AgentPlanning() {
                             <div style={{ fontWeight: 600 }}>{t.title}</div>
                             {t.detail && <div className="mutedtext" style={{ fontSize: 12 }}>{t.detail}</div>}
                             {t.note && (
-                              <div style={{ fontSize: 12, color: '#f59e0b' }}>💬 {t.note}</div>
+                              <div style={{ fontSize: 12, color: 'var(--amber)' }}>💬 {t.note}</div>
                             )}
                           </td>
                           <td className="mutedtext" style={{ fontSize: 12 }}>{t.verify}</td>
@@ -1160,7 +1160,7 @@ export default function AgentPlanning() {
                 📄 산출물 (마크다운) — 검토·수정 후 확정하면 Gitea에 커밋됩니다. 생성 요청 시 이 내용이 수정
                 대상으로 함께 전달됩니다
                 {draftSource === 'repo' && (
-                  <span style={{ marginLeft: 6, fontWeight: 400, color: '#f59e0b' }}>
+                  <span style={{ marginLeft: 6, fontWeight: 400, color: 'var(--amber)' }}>
                     · 리포에 이미 있는 문서를 불러왔습니다 (이 세션에서는 아직 미확정)
                   </span>
                 )}
@@ -1206,12 +1206,12 @@ export default function AgentPlanning() {
       )}
 
       {error && (
-        <div style={{ padding: 12, borderRadius: 6, background: 'rgba(239, 68, 68, 0.15)', color: '#ef4444', border: '1px solid rgba(239, 68, 68, 0.3)', marginTop: 16 }}>
+        <div style={{ padding: 12, borderRadius: 6, background: 'color-mix(in srgb, var(--danger) 15%, transparent)', color: 'var(--danger)', border: '1px solid color-mix(in srgb, var(--danger) 30%, transparent)', marginTop: 16 }}>
           ⚠️ {error}
         </div>
       )}
       {notice && (
-        <div style={{ padding: 12, borderRadius: 6, background: 'rgba(56, 189, 248, 0.12)', color: '#38bdf8', border: '1px solid rgba(56, 189, 248, 0.3)', marginTop: 16 }}>
+        <div style={{ padding: 12, borderRadius: 6, background: 'color-mix(in srgb, var(--sky) 12%, transparent)', color: 'var(--sky)', border: '1px solid color-mix(in srgb, var(--sky) 30%, transparent)', marginTop: 16 }}>
           ℹ️ {notice}
         </div>
       )}

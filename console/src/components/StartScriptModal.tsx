@@ -332,7 +332,7 @@ export default function StartScriptModal({ projectId, profile, onClose, onRedepl
       )}
       {busy && <p style={{ fontSize: 13 }}>{busy}</p>}
       {error && <p className="error">{error}</p>}
-      {notice && <p style={{ fontSize: 13, color: '#7ee787' }}>{notice}</p>}
+      {notice && <p style={{ fontSize: 13, color: 'var(--gh-green)' }}>{notice}</p>}
 
       <div className="row" style={{ marginTop: 10 }}>
         {applied && !unchecked ? (

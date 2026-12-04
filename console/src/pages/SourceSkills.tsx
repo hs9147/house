@@ -174,7 +174,7 @@ export function SkillEditor({ skill, orgs, onChange }: {
   }
   const set = (next: Partial<SourceSkill>) => onChange({ ...skill, ...next });
   return (
-    <div style={{ marginTop: 6, padding: 6, borderRadius: 4, background: 'rgba(56,189,248,0.06)', fontSize: 12 }}>
+    <div style={{ marginTop: 6, padding: 6, borderRadius: 4, background: 'color-mix(in srgb, var(--sky) 6%, transparent)', fontSize: 12 }}>
       <div className="row" style={{ gap: 6, alignItems: 'center' }}>
         <b>🧩 스킬</b>
         <input value={skill.name} placeholder="이름 — 예: 공지-검색" aria-label="스킬 이름" style={{ width: 180 }}
@@ -311,7 +311,7 @@ export function SkillWorkspace({ row, q }: { row: SourceOut; q: QueryDraft }) {
           )}
           {turns.map((t, i) => (
             <div key={i} style={{ margin: '6px 0', padding: 6, borderRadius: 4, fontSize: 12,
-                                  background: t.role === 'user' ? 'rgba(255,255,255,0.04)' : 'rgba(56,189,248,0.06)' }}>
+                                  background: t.role === 'user' ? 'color-mix(in srgb, var(--ink) 4%, transparent)' : 'color-mix(in srgb, var(--sky) 6%, transparent)' }}>
               <b>{t.role === 'user' ? '나' : 'LLM'}</b>
               <div style={{ whiteSpace: 'pre-wrap' }}>{t.content}</div>
               {!!t.changes?.length && (

@@ -53,7 +53,7 @@ export default function Accounts() {
       </div>
 
       {error && (
-        <div style={{ padding: 10, borderRadius: 6, background: 'rgba(239, 68, 68, 0.15)', color: '#ef4444', border: '1px solid rgba(239, 68, 68, 0.3)', fontSize: 13 }}>
+        <div style={{ padding: 10, borderRadius: 6, background: 'color-mix(in srgb, var(--danger) 15%, transparent)', color: 'var(--danger)', border: '1px solid color-mix(in srgb, var(--danger) 30%, transparent)', fontSize: 13 }}>
           ⚠️ {error}
         </div>
       )}
@@ -123,7 +123,7 @@ export default function Accounts() {
                         <tr
                           key={a.id}
                           style={{
-                            background: !a.is_approved ? 'rgba(239, 68, 68, 0.05)' : undefined,
+                            background: !a.is_approved ? 'color-mix(in srgb, var(--danger) 5%, transparent)' : undefined,
                           }}
                         >
                           <td className="mono">
@@ -134,8 +134,8 @@ export default function Accounts() {
                                 fontSize: 10,
                                 padding: '1px 5px',
                                 borderRadius: 4,
-                                background: 'rgba(245, 158, 11, 0.2)',
-                                color: '#f59e0b',
+                                background: 'color-mix(in srgb, var(--amber) 20%, transparent)',
+                                color: 'var(--amber)',
                               }}>
                                 신규 요청
                               </span>
@@ -154,9 +154,9 @@ export default function Accounts() {
                                       fontSize: 11,
                                       padding: '2px 8px',
                                       borderRadius: 12,
-                                      background: 'rgba(56, 189, 248, 0.15)',
-                                      color: '#38bdf8',
-                                      border: '1px solid rgba(56, 189, 248, 0.3)',
+                                      background: 'color-mix(in srgb, var(--sky) 15%, transparent)',
+                                      color: 'var(--sky)',
+                                      border: '1px solid color-mix(in srgb, var(--sky) 30%, transparent)',
                                       display: 'inline-flex',
                                       alignItems: 'center',
                                       gap: 4,
@@ -169,7 +169,7 @@ export default function Accounts() {
                                       style={{
                                         border: 'none',
                                         background: 'none',
-                                        color: '#ef4444',
+                                        color: 'var(--danger)',
                                         cursor: 'pointer',
                                         padding: '0 2px',
                                         fontSize: 10,

@@ -140,7 +140,7 @@ export default function Providers() {
               </thead>
               <tbody>
                 {rows.map((p) => (
-                  <tr key={p.id} style={editing?.id === p.id ? { background: 'rgba(56,189,248,0.08)' } : undefined}>
+                  <tr key={p.id} style={editing?.id === p.id ? { background: 'color-mix(in srgb, var(--sky) 8%, transparent)' } : undefined}>
                     <td>
                       {admin ? (
                         /* 누를 수 있다는 것을 밑줄로 보인다 — 누르면 아래 카드가 이 프로바이더의 수정 카드가 된다. */

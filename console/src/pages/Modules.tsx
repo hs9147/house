@@ -78,17 +78,17 @@ export default function Modules() {
                     {m.type === 'external_api' && typeof m.config === 'object' && m.config !== null ? (
                       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                         {Boolean((m.config as Record<string, unknown>).url) ? (
-                          <span style={{ fontSize: 11, padding: '2px 6px', borderRadius: 4, background: 'rgba(96, 165, 250, 0.15)', color: '#60a5fa', border: '1px solid rgba(96, 165, 250, 0.3)' }}>
+                          <span style={{ fontSize: 11, padding: '2px 6px', borderRadius: 4, background: 'color-mix(in srgb, var(--blue-l) 15%, transparent)', color: 'var(--blue-l)', border: '1px solid color-mix(in srgb, var(--blue-l) 30%, transparent)' }}>
                             🌐 URL: {String((m.config as Record<string, unknown>).url)}
                           </span>
                         ) : null}
                         {Boolean((m.config as Record<string, unknown>).api_key || (m.config as Record<string, unknown>).client_id) ? (
-                          <span style={{ fontSize: 11, padding: '2px 6px', borderRadius: 4, background: 'rgba(245, 158, 11, 0.15)', color: '#f59e0b', border: '1px solid rgba(245, 158, 11, 0.3)' }}>
+                          <span style={{ fontSize: 11, padding: '2px 6px', borderRadius: 4, background: 'color-mix(in srgb, var(--amber) 15%, transparent)', color: 'var(--amber)', border: '1px solid color-mix(in srgb, var(--amber) 30%, transparent)' }}>
                             🔑 Auth Key Configured
                           </span>
                         ) : null}
                         {Object.keys(m.config).filter(k => !['url', 'api_key', 'client_id', 'client_secret'].includes(k)).length > 0 && (
-                          <span style={{ fontSize: 11, padding: '2px 6px', borderRadius: 4, background: 'rgba(16, 185, 129, 0.15)', color: '#10b981', border: '1px solid rgba(16, 185, 129, 0.3)' }}>
+                          <span style={{ fontSize: 11, padding: '2px 6px', borderRadius: 4, background: 'color-mix(in srgb, var(--emerald) 15%, transparent)', color: 'var(--emerald)', border: '1px solid color-mix(in srgb, var(--emerald) 30%, transparent)' }}>
                             ⚙️ +{Object.keys(m.config).filter(k => !['url', 'api_key', 'client_id', 'client_secret'].includes(k)).length} Custom Envs
                           </span>
                         )}
@@ -211,7 +211,8 @@ function EgressBadge({ verdict }: { verdict?: import('../lib/types').EgressVerdi
       title={title}
       style={{
         fontSize: 11, padding: '2px 6px', borderRadius: 4, marginLeft: 6,
-        background: bg, color, border: `1px solid ${color}55`,
+        // 색이 테마 변수(var(--…))라 16진수 뒤에 투명도를 붙일 수 없다 — color-mix로(55 ≒ 33%)
+        background: bg, color, border: `1px solid color-mix(in srgb, ${color} 33%, transparent)`,
       }}
     >
       {text}
@@ -223,17 +224,17 @@ function EgressBadge({ verdict }: { verdict?: import('../lib/types').EgressVerdi
 
   if (verdict.scope === 'local') return null;
   if (verdict.scope === 'unknown') {
-    return chip('rgba(148,163,184,0.15)', '#94a3b8', '주소 없음', verdict.findings.join('\n'));
+    return chip('color-mix(in srgb, var(--slate) 15%, transparent)', 'var(--slate)', '주소 없음', verdict.findings.join('\n'));
   }
   if (verdict.scope === 'internal') {
-    return chip('rgba(96,165,250,0.15)', '#60a5fa', '🏠 사내',
+    return chip('color-mix(in srgb, var(--blue-l) 15%, transparent)', 'var(--blue-l)', '🏠 사내',
       `${verdict.host} — 사내 주소라 데이터가 망을 벗어나지 않습니다.\n${sends}`);
   }
   if (!verdict.secured) {
-    return chip('rgba(245,158,11,0.15)', '#f59e0b', '⚠ 점검 필요',
+    return chip('color-mix(in srgb, var(--amber) 15%, transparent)', 'var(--amber)', '⚠ 점검 필요',
       `${verdict.host}\n${verdict.findings.join('\n')}`);
   }
-  return chip('rgba(16,185,129,0.15)', '#10b981', '🔒 Secured',
+  return chip('color-mix(in srgb, var(--emerald) 15%, transparent)', 'var(--emerald)', '🔒 Secured',
     `${verdict.host} — 플랫폼이 이 대상으로 보내는 호출에 내부 정보가 실리지 않음을 확인했습니다.\n`
     + `${sends}\n(배포된 앱이 직접 호출하는 것은 이 검증 범위가 아닙니다.)`);
 }
@@ -310,8 +311,8 @@ function SearchMcpModal({ onClose, onAdded }: { onClose: () => void; onAdded: ()
                 style={{
                   padding: 10,
                   margin: 0,
-                  backgroundColor: 'rgba(255,255,255,0.02)',
-                  border: '1px solid rgba(255,255,255,0.08)',
+                  backgroundColor: 'color-mix(in srgb, var(--ink) 2%, transparent)',
+                  border: '1px solid color-mix(in srgb, var(--ink) 8%, transparent)',
                   display: 'flex',
                   alignItems: 'center',
                   gap: 12,
@@ -319,18 +320,18 @@ function SearchMcpModal({ onClose, onAdded }: { onClose: () => void; onAdded: ()
               >
                 <div style={{ flex: 1 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-                    <span style={{ fontWeight: 600, color: '#38bdf8' }}>{r.name}</span>
+                    <span style={{ fontWeight: 600, color: 'var(--sky)' }}>{r.name}</span>
                     <StatusPill value={r.category} />
-                    <span style={{ fontSize: 11, color: '#9ca3af', fontFamily: 'monospace' }}>
+                    <span style={{ fontSize: 11, color: 'var(--gray)', fontFamily: 'monospace' }}>
                       by {r.vendor}
                     </span>
                   </div>
-                  <div style={{ fontSize: 12, color: '#d1d5db', marginBottom: 4 }}>{r.description}</div>
-                  <div style={{ fontSize: 11, color: '#6b7280', fontFamily: 'monospace' }}>{r.url || r.path}</div>
+                  <div style={{ fontSize: 12, color: 'var(--text-2)', marginBottom: 4 }}>{r.description}</div>
+                  <div style={{ fontSize: 11, color: 'var(--gray-d)', fontFamily: 'monospace' }}>{r.url || r.path}</div>
                 </div>
                 <div>
                   {added[r.id] ? (
-                    <span style={{ color: '#10b981', fontSize: 12, fontWeight: 600 }}>
+                    <span style={{ color: 'var(--emerald)', fontSize: 12, fontWeight: 600 }}>
                       ✓ 추가됨 ({added[r.id]})
                     </span>
                   ) : r.url ? (
@@ -633,12 +634,12 @@ function GroupedApiConfigForm({
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginTop: 4 }}>
       {/* 🌐 그룹 1: 기본 접속 정보 */}
-      <div className="panel" style={{ padding: 12, margin: 0, backgroundColor: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.08)' }}>
-        <div style={{ fontSize: 13, fontWeight: 600, color: '#60a5fa', marginBottom: 10, display: 'flex', alignItems: 'center', gap: 6 }}>
+      <div className="panel" style={{ padding: 12, margin: 0, backgroundColor: 'color-mix(in srgb, var(--ink) 2%, transparent)', border: '1px solid color-mix(in srgb, var(--ink) 8%, transparent)' }}>
+        <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--blue-l)', marginBottom: 10, display: 'flex', alignItems: 'center', gap: 6 }}>
           🌐 기본 연결 정보 (Connection & Endpoint)
         </div>
         <label className="field">
-          API Endpoint URL <span style={{ color: '#ef4444' }}>*</span>
+          API Endpoint URL <span style={{ color: 'var(--danger)' }}>*</span>
           <input
             value={url}
             onChange={(e) => {
@@ -652,8 +653,8 @@ function GroupedApiConfigForm({
       </div>
 
       {/* 🔑 그룹 2: 인증 & 보안 키 */}
-      <div className="panel" style={{ padding: 12, margin: 0, backgroundColor: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.08)' }}>
-        <div style={{ fontSize: 13, fontWeight: 600, color: '#f59e0b', marginBottom: 10, display: 'flex', alignItems: 'center', gap: 6 }}>
+      <div className="panel" style={{ padding: 12, margin: 0, backgroundColor: 'color-mix(in srgb, var(--ink) 2%, transparent)', border: '1px solid color-mix(in srgb, var(--ink) 8%, transparent)' }}>
+        <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--amber)', marginBottom: 10, display: 'flex', alignItems: 'center', gap: 6 }}>
           🔑 인증 & 보안 키 (Authentication & Secret Keys)
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -698,9 +699,9 @@ function GroupedApiConfigForm({
       </div>
 
       {/* ⚙️ 그룹 3: 추가 커스텀 환경변수 */}
-      <div className="panel" style={{ padding: 12, margin: 0, backgroundColor: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.08)' }}>
+      <div className="panel" style={{ padding: 12, margin: 0, backgroundColor: 'color-mix(in srgb, var(--ink) 2%, transparent)', border: '1px solid color-mix(in srgb, var(--ink) 8%, transparent)' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-          <div style={{ fontSize: 13, fontWeight: 600, color: '#10b981', display: 'flex', alignItems: 'center', gap: 6 }}>
+          <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--emerald)', display: 'flex', alignItems: 'center', gap: 6 }}>
             ⚙️ 추가 환경변수 & 헤더 (Custom Variables)
           </div>
           <button
@@ -748,7 +749,7 @@ function GroupedApiConfigForm({
                 <button
                   type="button"
                   className="secondary small"
-                  style={{ color: '#ef4444', padding: '4px 8px' }}
+                  style={{ color: 'var(--danger)', padding: '4px 8px' }}
                   onClick={() => {
                     const next = customPairs.filter((_, i) => i !== idx);
                     setCustomPairs(next);
@@ -916,15 +917,15 @@ function PlatformReportModal({ onClose }: { onClose: () => void }) {
             <>
               {/* 요약 카드 */}
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 12 }}>
-                <div style={{ padding: 14, borderRadius: 8, background: 'rgba(56, 189, 248, 0.08)', border: '1px solid rgba(56, 189, 248, 0.2)' }}>
-                  <div style={{ fontSize: 12, color: '#888' }}>총 등록 도구</div>
-                  <div style={{ fontSize: 22, fontWeight: 700, color: '#38bdf8', marginTop: 4 }}>
+                <div style={{ padding: 14, borderRadius: 8, background: 'color-mix(in srgb, var(--sky) 8%, transparent)', border: '1px solid color-mix(in srgb, var(--sky) 20%, transparent)' }}>
+                  <div style={{ fontSize: 12, color: 'var(--gray)' }}>총 등록 도구</div>
+                  <div style={{ fontSize: 22, fontWeight: 700, color: 'var(--sky)', marginTop: 4 }}>
                     {report.total_modules}개
                   </div>
                 </div>
-                <div style={{ padding: 14, borderRadius: 8, background: 'rgba(16, 185, 129, 0.08)', border: '1px solid rgba(16, 185, 129, 0.2)' }}>
-                  <div style={{ fontSize: 12, color: '#888' }}>총 바인딩 연결 건수</div>
-                  <div style={{ fontSize: 22, fontWeight: 700, color: '#10b981', marginTop: 4 }}>
+                <div style={{ padding: 14, borderRadius: 8, background: 'color-mix(in srgb, var(--emerald) 8%, transparent)', border: '1px solid color-mix(in srgb, var(--emerald) 20%, transparent)' }}>
+                  <div style={{ fontSize: 12, color: 'var(--gray)' }}>총 바인딩 연결 건수</div>
+                  <div style={{ fontSize: 22, fontWeight: 700, color: 'var(--emerald)', marginTop: 4 }}>
                     {report.total_bindings}건
                   </div>
                 </div>
@@ -961,9 +962,9 @@ function PlatformReportModal({ onClose }: { onClose: () => void }) {
                                       fontSize: 11,
                                       padding: '1px 6px',
                                       borderRadius: 4,
-                                      background: 'rgba(56, 189, 248, 0.15)',
-                                      color: '#38bdf8',
-                                      border: '1px solid rgba(56, 189, 248, 0.3)',
+                                      background: 'color-mix(in srgb, var(--sky) 15%, transparent)',
+                                      color: 'var(--sky)',
+                                      border: '1px solid color-mix(in srgb, var(--sky) 30%, transparent)',
                                     }}
                                   >
                                     🏢 {p}
@@ -1074,7 +1075,7 @@ function McpCheckButton({ moduleId }: { moduleId: number }) {
       )}
       {result && (
         <span
-          style={{ fontSize: 11, color: result.ok ? '#10b981' : '#ef4444', maxWidth: 320 }}
+          style={{ fontSize: 11, color: result.ok ? 'var(--emerald)' : 'var(--danger)', maxWidth: 320 }}
           title={result.error ?? ''}
         >
           {result.ok ? `응답함 · 도구 ${result.tool_count}개` : `실패 — ${result.error ?? ''}`}

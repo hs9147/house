@@ -174,7 +174,7 @@ export default function ServerConfig() {
                       style={{
                         cursor: 'pointer',
                         background: picked === `${s.project_id}-${s.profile}`
-                          ? 'rgba(56, 189, 248, 0.10)' : undefined,
+                          ? 'color-mix(in srgb, var(--sky) 10%, transparent)' : undefined,
                       }}>
                     <td>{s.project_name}</td>
                     <td><StatusPill value={s.profile} /></td>

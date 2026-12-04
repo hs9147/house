@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { api } from '../lib/api';
 import { getEmail, isAdmin, logout } from '../lib/auth';
+import { currentTheme, setTheme, type Theme } from '../lib/theme';
 import { useApi } from '../lib/hooks';
 import AgentRelay from './AgentRelay';
 import AwsEntitlementModal from './AwsEntitlementModal';
@@ -16,6 +17,13 @@ export default function Layout() {
   // 토큰은 사람에게 속한다 — 과제와 무관하게 여기서 발급한다.
   const [mcpOpen, setMcpOpen] = useState(false);
   const [awsOpen, setAwsOpen] = useState(false);
+  // 테마를 바꾸면 이 컴포넌트가 다시 그려지며 화면(차트 포함)도 새 색으로 그려진다
+  const [theme, setThemeState] = useState<Theme>(currentTheme());
+  const toggleTheme = () => {
+    const next: Theme = theme === 'light' ? 'dark' : 'light';
+    setTheme(next);
+    setThemeState(next);
+  };
 
 
 
@@ -29,11 +37,18 @@ export default function Layout() {
   return (
     <div className="app-shell">
       <aside className="sidebar">
-        <h1 style={{ marginBottom: 8 }}>{systemName} 콘솔</h1>
+        <div className="sidebar-title">
+          <h1 style={{ marginBottom: 0 }}>{systemName} 콘솔</h1>
+          <button className="secondary small theme-toggle" onClick={toggleTheme}
+            title={theme === 'light' ? '다크 모드로' : '라이트 모드로'}
+            aria-label={theme === 'light' ? '다크 모드로 바꾸기' : '라이트 모드로 바꾸기'}>
+            {theme === 'light' ? '☾' : '☀'}
+          </button>
+        </div>
 
         {/* 🏢 소속 조직 다수 뱃지 표시 */}
-        <div style={{ padding: '0 0 12px 0', borderBottom: '1px solid rgba(255,255,255,0.1)', marginBottom: 12 }}>
-          <div style={{ fontSize: 11, color: '#888', marginBottom: 4 }}>소속 조직</div>
+        <div style={{ padding: '0 0 12px 0', borderBottom: '1px solid color-mix(in srgb, var(--ink) 10%, transparent)', marginBottom: 12 }}>
+          <div style={{ fontSize: 11, color: 'var(--gray)', marginBottom: 4 }}>소속 조직</div>
           <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
             {me.data?.organizations && me.data.organizations.length > 0 ? (
               me.data.organizations.map((o) => (
@@ -43,9 +58,9 @@ export default function Layout() {
                     fontSize: 11,
                     padding: '2px 8px',
                     borderRadius: 12,
-                    background: 'rgba(56, 189, 248, 0.15)',
-                    color: '#38bdf8',
-                    border: '1px solid rgba(56, 189, 248, 0.3)',
+                    background: 'color-mix(in srgb, var(--sky) 15%, transparent)',
+                    color: 'var(--sky)',
+                    border: '1px solid color-mix(in srgb, var(--sky) 30%, transparent)',
                     fontWeight: 600,
                   }}
                 >
@@ -53,7 +68,7 @@ export default function Layout() {
                 </span>
               ))
             ) : (
-              <span style={{ fontSize: 12, fontWeight: 600, color: '#38bdf8' }}>
+              <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--sky)' }}>
                 🏢 {me.data?.organization_name || '기본 조직'}
               </span>
             )}
@@ -112,8 +127,8 @@ export default function Layout() {
             build_tasks.number) 어느 화면에 있든 보이게 띄운다. 막지는 않는다:
             나머지 화면은 동작하고, 복구도 이 콘솔(터미널)로 해야 한다. */}
         {health.data?.schema_revision?.behind && (health.data?.schema_missing?.length ?? 0) === 0 && (
-          <div className="panel" style={{ borderColor: '#f59e0b', marginBottom: 12 }}>
-            <strong style={{ color: '#f59e0b' }}>
+          <div className="panel" style={{ borderColor: 'var(--amber)', marginBottom: 12 }}>
+            <strong style={{ color: 'var(--amber)' }}>
               ⚠️ DB 마이그레이션이 덜 돌았습니다 — DB는 <span className="mono">{health.data.schema_revision.db.join(', ') || '(없음)'}</span>,
               코드는 <span className="mono">{health.data.schema_revision.code.join(', ')}</span>
             </strong>
@@ -124,8 +139,8 @@ export default function Layout() {
           </div>
         )}
         {(health.data?.schema_missing?.length ?? 0) > 0 && (
-          <div className="panel" style={{ borderColor: '#f59e0b', marginBottom: 12 }}>
-            <strong style={{ color: '#f59e0b' }}>
+          <div className="panel" style={{ borderColor: 'var(--amber)', marginBottom: 12 }}>
+            <strong style={{ color: 'var(--amber)' }}>
               ⚠️ DB 스키마가 코드보다 뒤처졌습니다 — 아래 컬럼이 없어 해당 화면이 500으로
               실패합니다
             </strong>

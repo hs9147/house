@@ -467,7 +467,7 @@ export default function Smartwork() {
             placeholder={opening
               ? `${OPENING_HINT} — 보내기를 누르면 이대로 시작, 직접 물으려면 입력하세요`
               : '무엇을 할까요? (Enter 보내기, Shift+Enter 줄바꿈)'}
-            style={opening && !input ? { background: 'var(--bg-subtle, rgba(148, 163, 184, 0.12))' } : undefined}
+            style={opening && !input ? { background: 'var(--bg-subtle, color-mix(in srgb, var(--slate) 12%, transparent))' } : undefined}
             onChange={(e) => setInput(e.target.value)}
             onPaste={(e) => {
               // 화면 캡처처럼 글 없이 파일만 든 클립보드는 첨부로 받는다. 엑셀 셀을 복사하면
@@ -886,7 +886,7 @@ function SharePanel({ session, me, onChanged, onLeft }: {
     }
   };
   return (
-    <div style={{ borderTop: '1px solid rgba(255,255,255,0.1)', padding: '8px 0', marginBottom: 8 }}>
+    <div style={{ borderTop: '1px solid color-mix(in srgb, var(--ink) 10%, transparent)', padding: '8px 0', marginBottom: 8 }}>
       <p className="mutedtext" style={{ fontSize: 12, marginTop: 0 }}>
         참여자는 이 업무의 대화를 <b>지금까지의 질문·답변까지</b> 읽고 말할 수 있습니다.
         조직·워크플로와 참여자는 소유자만 바꿉니다. 개인 맥락(폴더·메일)은 각자 자기 것만 씁니다.

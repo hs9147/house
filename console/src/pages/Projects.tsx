@@ -278,7 +278,7 @@ export function CreateModal({ onClose, onCreated }: { onClose: () => void; onCre
             </select>
           </label>
         ) : (
-          <div style={{ fontSize: 12, padding: '6px 10px', borderRadius: 4, background: 'rgba(56, 189, 248, 0.1)', color: '#38bdf8', border: '1px solid rgba(56, 189, 248, 0.2)' }}>
+          <div style={{ fontSize: 12, padding: '6px 10px', borderRadius: 4, background: 'color-mix(in srgb, var(--sky) 10%, transparent)', color: 'var(--sky)', border: '1px solid color-mix(in srgb, var(--sky) 20%, transparent)' }}>
             {userOrgs[0]?.name || me.data?.organization_name ? (
               <>🏢 소속 조직: <strong>{userOrgs[0]?.name || me.data?.organization_name}</strong> (사용자의 소속 조직으로 등록됩니다)</>
             ) : (
@@ -313,8 +313,8 @@ export function CreateModal({ onClose, onCreated }: { onClose: () => void; onCre
         </label>
 
         {/* 소스 등록 방식 선택 탭 */}
-        <div className="panel" style={{ padding: 12, margin: 0, backgroundColor: 'rgba(255,255,255,0.03)' }}>
-          <span style={{ fontSize: 13, fontWeight: 600, color: '#9ca3af', marginBottom: 8, display: 'block' }}>
+        <div className="panel" style={{ padding: 12, margin: 0, backgroundColor: 'color-mix(in srgb, var(--ink) 3%, transparent)' }}>
+          <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--gray)', marginBottom: 8, display: 'block' }}>
             소스 등록 방식 선택
           </span>
           <div className="row" style={{ gap: 16, marginBottom: 10 }}>
@@ -348,7 +348,7 @@ export function CreateModal({ onClose, onCreated }: { onClose: () => void; onCre
           </div>
 
           {sourceMode === 'empty' ? (
-            <div style={{ fontSize: 13, color: '#9ca3af', marginTop: 6 }}>
+            <div style={{ fontSize: 13, color: 'var(--gray)', marginTop: 6 }}>
               소스 없이 <strong>빈 리포지토리</strong>가 조직에 생성됩니다. 이후 에이전트 기획을 진행할 수 있습니다.
             </div>
           ) : sourceMode === 'upload' ? (

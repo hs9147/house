@@ -143,16 +143,16 @@ export default function SsoLoginNotice() {
       );
     }
     return (
-      <div className="panel" style={{ borderColor: '#22c55e', marginBottom: 12 }}>
-        <strong style={{ color: '#22c55e' }}>AWS SSO 로그인이 끝났습니다</strong>{' '}
+      <div className="panel" style={{ borderColor: 'var(--green2)', marginBottom: 12 }}>
+        <strong style={{ color: 'var(--green2)' }}>AWS SSO 로그인이 끝났습니다</strong>{' '}
         <span className="mutedtext">— 방금 실패한 작업을 다시 시도하세요.</span>{' '}
         <button className="secondary small" onClick={close}>닫기</button>
       </div>
     );
   }
   return (
-    <div className="panel" style={{ borderColor: '#f59e0b', marginBottom: 12 }}>
-      <strong style={{ color: '#f59e0b' }}>
+    <div className="panel" style={{ borderColor: 'var(--amber)', marginBottom: 12 }}>
+      <strong style={{ color: 'var(--amber)' }}>
         {login.quiet
           ? 'LLM 자격증명(AWS SSO)이 만료돼 앱·에이전트의 LLM 호출이 멈췄습니다 — 아래 링크에서 「허용」을 눌러 주세요'
           : 'AWS SSO 토큰이 만료돼 서버가 다시 로그인을 시작했습니다 — 새 탭에서 「허용」을 눌러 주세요'}

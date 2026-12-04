@@ -15,9 +15,9 @@ import type { BuildProfile, DeployCheckOut } from '../lib/types';
  * 배포도 못 하는" 상태가 된다. 점검은 말하고 배포는 사람이 결정한다.
  */
 const BADGE: Record<string, { label: string; color: string }> = {
-  ok: { label: '확인', color: '#7ee787' },
-  warn: { label: '주의', color: '#e3b341' },
-  fail: { label: '문제', color: '#f85149' },
+  ok: { label: '확인', color: 'var(--gh-green)' },
+  warn: { label: '주의', color: 'var(--gh-yellow)' },
+  fail: { label: '문제', color: 'var(--gh-red)' },
 };
 
 export default function DeployCheckModal({
@@ -76,7 +76,7 @@ export default function DeployCheckModal({
               걸릴 것 같은가"를 받는다. 못 받으면 그 이유를 말한다(빈 칸으로 두면
               "문제 없음"으로 읽힌다). */}
           <div style={{ marginTop: 10 }}>
-            <div style={{ fontSize: 12, color: '#999', marginBottom: 4 }}>
+            <div style={{ fontSize: 12, color: 'var(--gray)', marginBottom: 4 }}>
               LLM 판단{data.provider && ` — ${data.provider}`}
             </div>
             {data.advice ? (

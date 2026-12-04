@@ -26,21 +26,21 @@ export default function ModuleReportTab() {
           <>
             {/* 요약 통계 카드 */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
-              <div style={{ padding: 14, borderRadius: 8, background: 'rgba(56, 189, 248, 0.08)', border: '1px solid rgba(56, 189, 248, 0.2)' }}>
-                <div style={{ fontSize: 12, color: '#888' }}>현재 바인딩 도구</div>
-                <div style={{ fontSize: 24, fontWeight: 700, color: '#38bdf8', marginTop: 4 }}>
+              <div style={{ padding: 14, borderRadius: 8, background: 'color-mix(in srgb, var(--sky) 8%, transparent)', border: '1px solid color-mix(in srgb, var(--sky) 20%, transparent)' }}>
+                <div style={{ fontSize: 12, color: 'var(--gray)' }}>현재 바인딩 도구</div>
+                <div style={{ fontSize: 24, fontWeight: 700, color: 'var(--sky)', marginTop: 4 }}>
                   {report.total_active_modules}개
                 </div>
               </div>
-              <div style={{ padding: 14, borderRadius: 8, background: 'rgba(16, 185, 129, 0.08)', border: '1px solid rgba(16, 185, 129, 0.2)' }}>
-                <div style={{ fontSize: 12, color: '#888' }}>자동 주입 환경변수</div>
-                <div style={{ fontSize: 24, fontWeight: 700, color: '#10b981', marginTop: 4 }}>
+              <div style={{ padding: 14, borderRadius: 8, background: 'color-mix(in srgb, var(--emerald) 8%, transparent)', border: '1px solid color-mix(in srgb, var(--emerald) 20%, transparent)' }}>
+                <div style={{ fontSize: 12, color: 'var(--gray)' }}>자동 주입 환경변수</div>
+                <div style={{ fontSize: 24, fontWeight: 700, color: 'var(--emerald)', marginTop: 4 }}>
                   {report.total_injected_envs}개
                 </div>
               </div>
-              <div style={{ padding: 14, borderRadius: 8, background: 'rgba(245, 158, 11, 0.08)', border: '1px solid rgba(245, 158, 11, 0.2)' }}>
-                <div style={{ fontSize: 12, color: '#888' }}>도구 변경 기록</div>
-                <div style={{ fontSize: 24, fontWeight: 700, color: '#f59e0b', marginTop: 4 }}>
+              <div style={{ padding: 14, borderRadius: 8, background: 'color-mix(in srgb, var(--amber) 8%, transparent)', border: '1px solid color-mix(in srgb, var(--amber) 20%, transparent)' }}>
+                <div style={{ fontSize: 12, color: 'var(--gray)' }}>도구 변경 기록</div>
+                <div style={{ fontSize: 24, fontWeight: 700, color: 'var(--amber)', marginTop: 4 }}>
                   {report.history.length}건
                 </div>
               </div>
@@ -52,7 +52,7 @@ export default function ModuleReportTab() {
                 🧩 활성 바인딩 도구 ({report.active_modules.length})
               </h3>
               {report.active_modules.length === 0 ? (
-                <div className="mutedtext" style={{ padding: 20, textAlign: 'center', background: 'rgba(255, 255, 255, 0.02)', borderRadius: 6 }}>
+                <div className="mutedtext" style={{ padding: 20, textAlign: 'center', background: 'color-mix(in srgb, var(--ink) 2%, transparent)', borderRadius: 6 }}>
                   현재 이 프로젝트에 바인딩된 도구가 없습니다.
                 </div>
               ) : (
@@ -83,9 +83,9 @@ export default function ModuleReportTab() {
                                   fontSize: 11,
                                   padding: '1px 6px',
                                   borderRadius: 4,
-                                  background: 'rgba(16, 185, 129, 0.15)',
-                                  color: '#10b981',
-                                  border: '1px solid rgba(16, 185, 129, 0.3)',
+                                  background: 'color-mix(in srgb, var(--emerald) 15%, transparent)',
+                                  color: 'var(--emerald)',
+                                  border: '1px solid color-mix(in srgb, var(--emerald) 30%, transparent)',
                                 }}
                               >
                                 {k}
@@ -106,7 +106,7 @@ export default function ModuleReportTab() {
                 📜 도구 작업 및 변경 이력 ({report.history.length})
               </h3>
               {report.history.length === 0 ? (
-                <div className="mutedtext" style={{ padding: 20, textAlign: 'center', background: 'rgba(255, 255, 255, 0.02)', borderRadius: 6 }}>
+                <div className="mutedtext" style={{ padding: 20, textAlign: 'center', background: 'color-mix(in srgb, var(--ink) 2%, transparent)', borderRadius: 6 }}>
                   기록된 도구 변경 이력이 없습니다.
                 </div>
               ) : (
@@ -127,7 +127,7 @@ export default function ModuleReportTab() {
                         <td className="mono">{h.actor}</td>
                         <td><StatusPill value={h.action} /></td>
                         <td className="mono">{h.target}</td>
-                        <td className="mono" style={{ fontSize: 11, color: '#aaa' }}>
+                        <td className="mono" style={{ fontSize: 11, color: 'var(--gray)' }}>
                           {JSON.stringify(h.payload)}
                         </td>
                       </tr>

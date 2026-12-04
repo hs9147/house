@@ -89,7 +89,7 @@ export default function AwsEntitlementModal({ onClose }: { onClose: () => void }
       </Async>
 
       {state === 'pending' && login && (
-        <div className="panel" style={{ borderColor: '#f59e0b' }}>
+        <div className="panel" style={{ borderColor: 'var(--amber)' }}>
           <b>새 탭에서 AWS에 로그인한 뒤 「허용」을 눌러 주세요.</b>
           <div className="mutedtext" style={{ fontSize: 12, margin: '6px 0' }}>
             코드 <span className="mono">{login.user_code}</span> · 승인하면 이 창이 알아서 확인합니다

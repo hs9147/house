@@ -172,7 +172,7 @@ export default function DeployProgressModal({
       </pre>
       {Object.values(liveLogs).map((lg) => (
         <div key={lg.label} style={{ marginTop: 10 }}>
-          <div style={{ fontSize: 12, color: '#999', marginBottom: 4 }}>
+          <div style={{ fontSize: 12, color: 'var(--gray)', marginBottom: 4 }}>
             {done ? '빌드 로그' : '실행 중'} — {lg.label}
           </div>
           <pre

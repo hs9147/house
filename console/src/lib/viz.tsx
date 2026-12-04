@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { isLight } from './theme';
 
 /**
  * 차트 기본요소 — 의존성 없이 인라인 SVG로.
@@ -24,20 +25,33 @@ import { useEffect, useRef, useState } from 'react';
  *     `#3987e5,#d95926,#199e70,#c98500,#d55181` (dark, surface #1a1b2a — 밝기대·채도·대비 PASS, 이웃 쌍 CVD
  *     ΔE 최저 8.4 · 정상 시각 19.3). 남은 몫·건너뜀은 중립 회색, 실패는 상태 색(critical) — 범례에 이름을 함께 둔다.
  */
+// 구조 색(표면·격자·축·글자·중립)은 테마마다 — SVG 속성이라 CSS 변수를 쓸 수 없어 그릴 때 고른다(lib/theme).
+// 라이트는 work-square(Mantine 기본 라이트)의 회색 단계. 데이터 색(범주·순서·상태)은 두 테마에서 같다.
+const STRUCT = {
+  dark: { surface: '#1a1b2a', grid: '#2c2c3a', axis: '#3a3b4d', ink: '#e8e8f0', muted: 'rgba(255,255,255,0.45)',
+          neutral: '#5b5c70',
+          heat: ['#232438', '#1c5cab', '#2a78d6', '#3987e5', '#6da7ec', '#9ec5f4', '#cde2fb'] },
+  // 밝은 표면에서는 큰 값이 진해지도록 같은 램프를 반대로 — 0은 표면에 가까운 회색
+  light: { surface: '#ffffff', grid: '#e9ecef', axis: '#ced4da', ink: '#212529', muted: '#868e96',
+           neutral: '#adb5bd',
+           heat: ['#f1f3f5', '#cde2fb', '#9ec5f4', '#6da7ec', '#3987e5', '#2a78d6', '#1c5cab'] },
+} as const;
+const struct = () => STRUCT[isLight() ? 'light' : 'dark'];
+
 export const VIZ = {
-  surface: '#1a1b2a',      // --panel
-  grid: '#2c2c3a',
-  axis: '#3a3b4d',
-  ink: '#e8e8f0',
-  muted: 'rgba(255,255,255,0.45)',
+  get surface() { return struct().surface; },      // --panel
+  get grid() { return struct().grid; },
+  get axis() { return struct().axis; },
+  get ink() { return struct().ink; },
+  get muted() { return struct().muted; },
   series: '#3987e5',       // 단일 시리즈(범주 비교)
   ordinal: ['#cde2fb', '#9ec5f4', '#6da7ec', '#3987e5', '#1c5cab'],
   status: { good: '#0ca30c', warning: '#fab219', critical: '#d03b3b' },
   categorical: ['#3987e5', '#d95926', '#199e70', '#c98500', '#d55181'],
-  neutral: '#5b5c70',      // 남은 몫·건너뜀 — 정체가 아닌 나머지
-  // 히트맵 램프(0 → 최대). 어두운 표면에서 큰 값이 밝아지도록 램프를 뒤집어 쓴다.
-  heat: ['#232438', '#1c5cab', '#2a78d6', '#3987e5', '#6da7ec', '#9ec5f4', '#cde2fb'],
-} as const;
+  get neutral() { return struct().neutral; },      // 남은 몫·건너뜀 — 정체가 아닌 나머지
+  // 히트맵 램프(0 → 최대). 어두운 표면에서는 큰 값이 밝아지고, 밝은 표면에서는 진해진다.
+  get heat(): readonly string[] { return struct().heat; },
+};
 
 const BAR = 20;        // 막대 두께 상한(24px 이하)
 const GAP = 2;         // 표면 간격 — 맞닿은 마크를 가르는 유일한 수단(테두리를 두르지 않는다)

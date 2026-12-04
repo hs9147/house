@@ -108,7 +108,7 @@ export default function Login() {
     <div className="login-wrap">
       <form className="panel login-box" onSubmit={submit} style={{ width: 380 }}>
         {/* 탭 전환 */}
-        <div style={{ display: 'flex', borderBottom: '1px solid rgba(255,255,255,0.1)', marginBottom: 16 }}>
+        <div style={{ display: 'flex', borderBottom: '1px solid color-mix(in srgb, var(--ink) 10%, transparent)', marginBottom: 16 }}>
           <button
             type="button"
             className={`tab ${mode === 'login' ? 'active' : ''}`}
@@ -117,7 +117,7 @@ export default function Login() {
               setError('');
               setSuccessMsg('');
             }}
-            style={{ flex: 1, padding: '8px 0', background: 'none', border: 'none', color: mode === 'login' ? '#3b82f6' : '#888', borderBottom: mode === 'login' ? '2px solid #3b82f6' : '2px solid transparent', cursor: 'pointer', fontWeight: mode === 'login' ? 'bold' : 'normal' }}
+            style={{ flex: 1, padding: '8px 0', background: 'none', border: 'none', color: mode === 'login' ? 'var(--accent)' : 'var(--gray)', borderBottom: mode === 'login' ? '2px solid var(--accent)' : '2px solid transparent', cursor: 'pointer', fontWeight: mode === 'login' ? 'bold' : 'normal' }}
           >
             로그인
           </button>
@@ -129,7 +129,7 @@ export default function Login() {
               setError('');
               setSuccessMsg('');
             }}
-            style={{ flex: 1, padding: '8px 0', background: 'none', border: 'none', color: mode === 'register' ? '#3b82f6' : '#888', borderBottom: mode === 'register' ? '2px solid #3b82f6' : '2px solid transparent', cursor: 'pointer', fontWeight: mode === 'register' ? 'bold' : 'normal' }}
+            style={{ flex: 1, padding: '8px 0', background: 'none', border: 'none', color: mode === 'register' ? 'var(--accent)' : 'var(--gray)', borderBottom: mode === 'register' ? '2px solid var(--accent)' : '2px solid transparent', cursor: 'pointer', fontWeight: mode === 'register' ? 'bold' : 'normal' }}
           >
             계정 등록
           </button>
@@ -210,7 +210,7 @@ export default function Login() {
         )}
 
         {error && <p className="error" style={{ marginTop: 10, fontSize: 13 }}>{error}</p>}
-        {successMsg && <p className="success" style={{ marginTop: 10, fontSize: 13, color: '#10b981' }}>{successMsg}</p>}
+        {successMsg && <p className="success" style={{ marginTop: 10, fontSize: 13, color: 'var(--emerald)' }}>{successMsg}</p>}
 
         <div className="row" style={{ marginTop: 18, alignItems: 'center', justifyContent: 'space-between' }}>
           {mode === 'login' ? (

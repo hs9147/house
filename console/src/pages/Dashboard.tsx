@@ -274,8 +274,8 @@ function InternalStorageModal({ onClose }: { onClose: () => void }) {
               <span className="mono"> .infosource</span>를 새 위치로 옮긴 뒤 다시 시작합니다.
             </p>
             {u.overlaps.length > 0 && (
-              <div className="panel" style={{ borderColor: '#f59e0b' }}>
-                <strong style={{ color: '#f59e0b' }}>
+              <div className="panel" style={{ borderColor: 'var(--amber)' }}>
+                <strong style={{ color: 'var(--amber)' }}>
                   ⚠️ 문서 저장소 {u.overlaps.length}개와 겹칩니다
                 </strong>
                 <div className="mutedtext" style={{ fontSize: 12, margin: '4px 0' }}>

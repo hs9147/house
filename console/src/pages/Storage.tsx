@@ -218,7 +218,7 @@ export default function Storage() {
                         {files.slice(0, MAX_LIST).map((f) => (
                           <tr key={f.path} onClick={() => setPicked(f)}
                               style={{ cursor: 'pointer',
-                                       background: picked?.path === f.path ? 'rgba(56, 189, 248, 0.10)' : undefined }}>
+                                       background: picked?.path === f.path ? 'color-mix(in srgb, var(--sky) 10%, transparent)' : undefined }}>
                             <td className="mono" style={{ overflowWrap: 'anywhere' }}>{f.path}</td>
                             <td style={{ whiteSpace: 'nowrap' }}>{fmtSize(f.size)}</td>
                             <td style={{ whiteSpace: 'nowrap' }}>{new Date(f.mtime * 1000).toLocaleDateString()}</td>
