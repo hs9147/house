@@ -4,6 +4,7 @@ import { api } from '../lib/api';
 import { getEmail, isAdmin, logout } from '../lib/auth';
 import { useApi } from '../lib/hooks';
 import AgentRelay from './AgentRelay';
+import AwsEntitlementModal from './AwsEntitlementModal';
 import McpAccessModal from './McpAccessModal';
 import SsoLoginNotice from './SsoLoginNotice';
 import TaskTray from './TaskTray';
@@ -14,6 +15,7 @@ export default function Layout() {
   const email = getEmail();
   // 토큰은 사람에게 속한다 — 과제와 무관하게 여기서 발급한다.
   const [mcpOpen, setMcpOpen] = useState(false);
+  const [awsOpen, setAwsOpen] = useState(false);
 
 
 
@@ -88,6 +90,10 @@ export default function Layout() {
             onClick={() => setMcpOpen(true)}>
             MCP 연결설정
           </button>
+          <button className="secondary small" title="내 AWS SSO로 LLM(Bedrock) 권한 세트를 받았는지 확인합니다 — 호출 방식은 바뀌지 않습니다"
+            onClick={() => setAwsOpen(true)}>
+            AWS 자격 확인
+          </button>
           <button
             className="secondary small"
             onClick={() => {
@@ -139,6 +145,7 @@ export default function Layout() {
       <TaskTray />
       <AgentRelay />
       {mcpOpen && <McpAccessModal onClose={() => setMcpOpen(false)} />}
+      {awsOpen && <AwsEntitlementModal onClose={() => setAwsOpen(false)} />}
     </div>
   );
 }

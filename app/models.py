@@ -365,6 +365,27 @@ class McpOAuthGrant(Base):
     last_used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
 
+class AwsEntitlement(Base):
+    """사람 한 명이 AWS(Bedrock) 프로필의 권한 세트를 받았는지 — 그 사람의 SSO로 확인한 결과(services/awsentitle.py).
+
+    토큰은 남기지 않는다(확인 뒤 바로 폐기) — 결과와 AWS 쪽 사용자 이름만. 사용자별 서명(docs/llm-per-user-sso.md P2)을
+    어느 부서부터 켤지 정하는 근거다. status: entitled | not_entitled | error."""
+
+    __tablename__ = "aws_entitlements"
+    __table_args__ = (UniqueConstraint("email", "profile", name="uq_aws_entitlement_email_profile"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    email: Mapped[str] = mapped_column(String(255), index=True)
+    profile: Mapped[str] = mapped_column(String(128))
+    account_id: Mapped[str] = mapped_column(String(32), default="")
+    role_name: Mapped[str] = mapped_column(String(128), default="")
+    status: Mapped[str] = mapped_column(String(16), default="error")
+    # STS GetCallerIdentity의 세션 이름 — 플랫폼 계정과 다른 사람의 AWS로 확인했는지 가린다
+    aws_user: Mapped[str] = mapped_column(String(255), default="")
+    detail: Mapped[str] = mapped_column(String(500), default="")
+    checked_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
 class LlmProviderKind(str, enum.Enum):
     openai = "openai"        # OpenAI Official API (GPT-4o, o1 등)
     anthropic = "anthropic"  # Anthropic Official API (Claude 3.5 Sonnet 등)

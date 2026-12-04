@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import Async from '../components/Async';
+import AwsEntitlementOverview from '../components/AwsEntitlementOverview';
 import StatusPill from '../components/StatusPill';
 import { api } from '../lib/api';
 import { isAdmin } from '../lib/auth';
@@ -233,6 +234,7 @@ export default function Providers() {
           )}
         </Async>
       </div>
+      {admin && <AwsEntitlementOverview />}
       {admin && (
         <div className="panel" ref={card}>
           <h2>{editing ? `프로바이더 수정 — ${editing.name}` : '프로바이더 등록 (admin)'}</h2>

@@ -1036,6 +1036,11 @@ export const api = {
   // 자동 로그인 승인이 끝났는지 — 관리자가 아니어도 부른다(쓸 수 있는지만 답한다).
   // 승인을 기다리는 서버 로그인 — 어디서 시작됐든(앱 게이트웨이·MCP·웹훅). SsoLoginNotice가 주기적으로 본다.
   awsLoginPending: () => request<{ pending: SsoLogin[] }>('GET', '/llm/aws/login/pending'),
+  // 사람별 AWS(Bedrock) 자격 확인 — 내 SSO로 권한 세트를 받았는지만 본다(서명은 그대로, docs/llm-per-user-sso.md P0)
+  myAwsEntitlement: () => request<AwsEntitlementMine>('GET', '/llm/aws/entitlement'),
+  startAwsEntitlement: () => request<AwsEntitlementStart>('POST', '/llm/aws/entitlement/start'),
+  pollAwsEntitlement: () => request<AwsEntitlementPoll>('POST', '/llm/aws/entitlement/poll'),
+  awsEntitlements: () => request<AwsEntitlementOverview>('GET', '/llm/aws/entitlements'),
   awsLoginStatus: (profile: string) =>
     request<{ profile: string; ok: boolean }>('GET', '/llm/aws/login/status', undefined, { profile }),
   listAwsProfiles: () => request<{
@@ -1203,4 +1208,25 @@ export const api = {
 export type McpGrant = {
   id: number; client_name: string; resource: string; created_at: string; expires_at: string;
   last_used_at: string | null; is_expired: boolean;
+};
+
+export type AwsEntitlementStatus = 'entitled' | 'not_entitled' | 'error';
+export type AwsEntitlementResult = {
+  profile: string; account_id: string; role_name: string; status: AwsEntitlementStatus;
+  aws_user: string; detail: string; checked_at?: string | null;
+};
+export type AwsEntitlementStart = {
+  verification_url: string; user_code: string; expires_in: number; interval: number; profiles: string[];
+};
+export type AwsEntitlementMine = {
+  profiles: string[]; results: AwsEntitlementResult[]; pending: AwsEntitlementStart | null;
+};
+export type AwsEntitlementPoll =
+  | { state: 'none' | 'pending' | 'expired' | 'denied' }
+  | { state: 'error'; detail: string }
+  | { state: 'done'; results: AwsEntitlementResult[] };
+export type AwsEntitlementOverview = {
+  profiles: string[];
+  counts: Record<string, { entitled: number; not_entitled: number; error: number; unchecked: number }>;
+  users: { email: string; name: string; org: string; status: Record<string, AwsEntitlementResult | null>; mismatch: boolean }[];
 };

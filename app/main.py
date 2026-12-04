@@ -9,7 +9,7 @@ from fastapi.responses import JSONResponse
 from starlette.staticfiles import StaticFiles
 
 from .api import (
-    a2a_gateway, llm, mcp_oauth, mcp_servers,
+    a2a_gateway, aws_entitlement, llm, mcp_oauth, mcp_servers,
     mcp_tokens, modules, oidc_provider, orgs, planning, previews, projects,
     ontology, proxy_gateway, server, shared_db, smartwork, sources, storage, system,
     telemetry, webhooks, workflows,
@@ -183,6 +183,8 @@ def create_app() -> FastAPI:
     app.include_router(mcp_tokens.router, prefix=API_PREFIX)
     # GPAX 계정 로그인으로 MCP 연결(OAuth 2.1 + PKCE) — 개인 토큰 대신. 꺼져 있으면 각 경로가
     # 404를 준다(services/mcp_oauth.enabled). 뿌리 경로는 IIS가 넘겨 줄 때만 닿는다.
+    # 사람별 AWS(Bedrock) 자격 확인 — 서명은 바꾸지 않는다(docs/llm-per-user-sso.md P0)
+    app.include_router(aws_entitlement.router, prefix=API_PREFIX)
     app.include_router(mcp_oauth.router, prefix=PAAS_PREFIX)
     app.include_router(mcp_oauth.root_router)
     app.include_router(mcp_oauth.grants_router, prefix=API_PREFIX)
