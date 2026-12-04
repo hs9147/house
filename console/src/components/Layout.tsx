@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { api } from '../lib/api';
 import { getEmail, isAdmin, logout } from '../lib/auth';
-import { currentTheme, setTheme, type Theme } from '../lib/theme';
+import { currentTheme, setTheme, storedTheme, THEME_EVENT, type Theme } from '../lib/theme';
 import { useApi } from '../lib/hooks';
 import AgentRelay from './AgentRelay';
 import AwsEntitlementModal from './AwsEntitlementModal';
@@ -19,11 +19,14 @@ export default function Layout() {
   const [awsOpen, setAwsOpen] = useState(false);
   // 테마를 바꾸면 이 컴포넌트가 다시 그려지며 화면(차트 포함)도 새 색으로 그려진다
   const [theme, setThemeState] = useState<Theme>(currentTheme());
-  const toggleTheme = () => {
-    const next: Theme = theme === 'light' ? 'dark' : 'light';
-    setTheme(next);
-    setThemeState(next);
-  };
+  // 토글뿐 아니라 OS 설정이 바뀌어 테마가 바뀐 때도(고른 값이 없을 때) 아이콘·화면을 맞춘다
+  useEffect(() => {
+    const sync = () => setThemeState(currentTheme());
+    window.addEventListener(THEME_EVENT, sync);
+    return () => window.removeEventListener(THEME_EVENT, sync);
+  }, []);
+  const toggleTheme = () => setTheme(theme === 'light' ? 'dark' : 'light');
+  const following = storedTheme() === null;   // 브라우저 설정을 따르는 중인가(표시용)
 
 
 
@@ -39,10 +42,12 @@ export default function Layout() {
       <aside className="sidebar">
         <div className="sidebar-title">
           <h1 style={{ marginBottom: 0 }}>{systemName} 콘솔</h1>
+          {/* 아이콘은 지금 상태 — 라이트 ☀ · 다크 ☾. 누르면 반대로 */}
           <button className="secondary small theme-toggle" onClick={toggleTheme}
-            title={theme === 'light' ? '다크 모드로' : '라이트 모드로'}
-            aria-label={theme === 'light' ? '다크 모드로 바꾸기' : '라이트 모드로 바꾸기'}>
-            {theme === 'light' ? '☾' : '☀'}
+            title={`${theme === 'light' ? '라이트' : '다크'} 모드${following ? '(브라우저 설정)' : ''} — 누르면 ${theme === 'light' ? '다크' : '라이트'} 모드로`}
+            aria-label={`${theme === 'light' ? '라이트' : '다크'} 모드 — 누르면 ${theme === 'light' ? '다크' : '라이트'} 모드로`}
+            aria-pressed={theme === 'light'}>
+            {theme === 'light' ? '☀' : '☾'}
           </button>
         </div>
 
