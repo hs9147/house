@@ -17,10 +17,17 @@ depends_on = None
 
 
 def upgrade() -> None:
+    # llm_calls는 리비전 없이 앱이 만들어 온 표다(create_all) — 없으면 리비전을 다 돈 뒤 따라잡기(env._catch_up)가
+    # 이 열까지 갖춘 표를 만든다(c28d9e0f1a2b와 같은 방식).
+    if not sa.inspect(op.get_bind()).has_table('llm_calls'):
+        return
     op.add_column('llm_calls', sa.Column('actor', sa.String(length=255), nullable=False, server_default=''))
     op.create_index('ix_llm_calls_actor', 'llm_calls', ['actor'])
 
 
 def downgrade() -> None:
+    if not sa.inspect(op.get_bind()).has_table('llm_calls'):
+        return
     op.drop_index('ix_llm_calls_actor', table_name='llm_calls')
-    op.drop_column('llm_calls', 'actor')
+    with op.batch_alter_table('llm_calls') as batch:
+        batch.drop_column('actor')
