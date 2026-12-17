@@ -286,7 +286,7 @@ function CodeBlock({ title, text }: { title?: string; text: string }) {
     <div style={{ margin: '4px 0 8px' }}>
       {title && <div className="mono mutedtext" style={{ fontSize: 11, marginBottom: 2 }}>{title}</div>}
       <div style={{ position: 'relative' }}>
-        <pre className="mono" style={{ background: '#090d16', padding: '10px 64px 10px 10px', borderRadius: 8, fontSize: 12,
+        <pre className="mono" style={{ background: '#090d16', color: '#e0e0e0', padding: '10px 64px 10px 10px', borderRadius: 8, fontSize: 12,
                                        margin: 0, maxHeight: 220, overflow: 'auto', whiteSpace: 'pre-wrap',
                                        wordBreak: 'break-all' }}>{text}</pre>
         <button className="small secondary" onClick={() => void copy()}

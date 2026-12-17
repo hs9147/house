@@ -83,7 +83,7 @@ export default function DeployCheckModal({
               <pre
                 className="mono"
                 style={{
-                  background: '#0d1117', padding: 10, borderRadius: 6, fontSize: 12,
+                  background: '#0d1117', color: '#e0e0e0', padding: 10, borderRadius: 6, fontSize: 12,
                   maxHeight: 220, overflow: 'auto', whiteSpace: 'pre-wrap', margin: 0,
                 }}
               >

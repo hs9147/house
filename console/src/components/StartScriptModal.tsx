@@ -313,7 +313,7 @@ export default function StartScriptModal({ projectId, profile, onClose, onRedepl
           <pre
             className="mono"
             style={{
-              background: '#090d16', padding: 10, borderRadius: 6, fontSize: 11,
+              background: '#090d16', color: '#e0e0e0', padding: 10, borderRadius: 6, fontSize: 11,
               maxHeight: 200, overflow: 'auto', whiteSpace: 'pre-wrap',
             }}
           >

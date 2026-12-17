@@ -171,7 +171,7 @@ export default function DeployDiagnoseModal({ projectId, profile, onClose, onRet
             <pre
               className="mono"
               style={{
-                background: '#0d1117', padding: 10, borderRadius: 6, fontSize: 12,
+                background: '#0d1117', color: '#e0e0e0', padding: 10, borderRadius: 6, fontSize: 12,
                 maxHeight: 260, overflow: 'auto', whiteSpace: 'pre-wrap', margin: '0 0 8px',
               }}
             >
@@ -185,7 +185,7 @@ export default function DeployDiagnoseModal({ projectId, profile, onClose, onRet
               <pre
                 className="mono"
                 style={{
-                  background: '#090d16', padding: 10, borderRadius: 6, fontSize: 11,
+                  background: '#090d16', color: '#e0e0e0', padding: 10, borderRadius: 6, fontSize: 11,
                   maxHeight: 200, overflow: 'auto', whiteSpace: 'pre-wrap',
                 }}
               >
