@@ -7,6 +7,11 @@
 없으면」 건너뛰게 감싼다 — 앞으로 만들 리비전에도 그대로 적용된다. 자료를 옮기는 SQL(op.execute)은 건드리지 않는다.
 """
 import sys
+
+# 한글 출력(_say 등)이 cp1252 같은 콘솔 인코딩에서 UnicodeEncodeError로 멈추지 않게 한다(Windows PowerShell).
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
 from pathlib import Path
 
 import sqlalchemy as sa
