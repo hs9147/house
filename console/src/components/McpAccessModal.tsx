@@ -291,7 +291,8 @@ function CodeBlock({ title, text }: { title?: string; text: string }) {
                                        wordBreak: 'break-all' }}>{text}</pre>
         <button className="small secondary" onClick={() => void copy()}
                 title={done === 'fail' ? '복사하지 못했습니다 — 직접 선택해 복사하세요' : undefined}
-                style={{ position: 'absolute', top: 6, right: 6 }}>
+                // 코드 블록이 두 테마 모두 어두우니 버튼도 어두운 바탕용 색으로 고정(라이트의 secondary는 어두운 글자)
+                style={{ position: 'absolute', top: 6, right: 6, background: 'rgba(255,255,255,0.12)', color: '#e0e0e0' }}>
           {done === 'ok' ? '복사됨' : done === 'fail' ? '직접 복사' : '복사'}
         </button>
       </div>
