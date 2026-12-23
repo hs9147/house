@@ -226,7 +226,7 @@ export default function Storage() {
                 ) : (
                   <div style={{ maxHeight: '55vh', overflow: 'auto' }}>
                     <table style={{ fontSize: 12 }}>
-                      <thead><tr><th>파일</th><th>크기</th><th>바뀐 때</th>{!active.read_only && <th />}</tr></thead>
+                      <thead><tr><th>파일</th><th>크기</th><th>바뀐 때</th></tr></thead>
                       <tbody>
                         {files.slice(0, MAX_LIST).map((f) => (
                           <tr key={f.path} onClick={() => setPicked(f)}
@@ -235,12 +235,6 @@ export default function Storage() {
                             <td className="mono" style={{ overflowWrap: 'anywhere' }}>{f.path}</td>
                             <td style={{ whiteSpace: 'nowrap' }}>{fmtSize(f.size)}</td>
                             <td style={{ whiteSpace: 'nowrap' }}>{new Date(f.mtime * 1000).toLocaleDateString()}</td>
-                            {!active.read_only && (
-                              <td>
-                                <button className="small danger"
-                                        onClick={(e) => { e.stopPropagation(); void remove(f); }}>삭제</button>
-                              </td>
-                            )}
                           </tr>
                         ))}
                       </tbody>
@@ -257,6 +251,7 @@ export default function Storage() {
 
   return (
     <Split leftLabel="저장소" left={left} leftWidth={520}
-           right={<StoragePreview store={active?.name ?? ''} file={picked} />} />
+           right={<StoragePreview store={active?.name ?? ''} file={picked}
+                                 onDelete={active && !active.read_only ? (f) => void remove(f) : undefined} />} />
   );
 }

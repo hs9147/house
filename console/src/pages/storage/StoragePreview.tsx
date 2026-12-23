@@ -48,7 +48,10 @@ function save(blob: Blob, name: string) {
  * 고른 파일 하나의 미리보기 — 보기 전용이다(고치려면 내려받아 원래 프로그램에서 연다).
  * 「본문 텍스트」는 어느 형식이든 서버가 추출한 글로 본다(검색 색인과 같은 추출이다).
  */
-export default function StoragePreview({ store, file }: { store: string; file: StorageFile | null }) {
+// onDelete를 주면(쓰기 가능한 저장소) 내려받기 옆에 삭제 버튼을 둔다.
+export default function StoragePreview({ store, file, onDelete }: {
+  store: string; file: StorageFile | null; onDelete?: (f: StorageFile) => void;
+}) {
   const [asText, setAsText] = useState(false);
   useEffect(() => setAsText(false), [store, file?.path]);
 
@@ -75,6 +78,7 @@ export default function StoragePreview({ store, file }: { store: string; file: S
           </button>
         )}
         <button className="small secondary" onClick={() => void download()}>내려받기</button>
+        {onDelete && <button className="small danger" onClick={() => onDelete(file)}>삭제</button>}
       </div>
       <div className="mono mutedtext" style={{ fontSize: 11, marginBottom: 8, overflowWrap: 'anywhere' }}>
         {store}/{file.path} · {fmtSize(file.size)}
