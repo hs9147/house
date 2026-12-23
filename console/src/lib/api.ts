@@ -787,6 +787,9 @@ export const api = {
   storageFileText: (store: string, path: string) =>
     request<{ text: string; truncated: boolean }>('GET', `/storage/${encodeURIComponent(store)}/files/text`,
       undefined, { path }),
+  // 삭제 — 지우지 않고 저장소 안 .trash로 옮긴다(되돌릴 수 있다)
+  deleteStorageFile: (store: string, path: string) =>
+    request<void>('DELETE', `/storage/${encodeURIComponent(store)}/files`, undefined, { path }),
   // extract=true면 zip을 풀어 저장한다(path는 풀 폴더, 비우면 zip 이름의 폴더)
   uploadStorageFile: (store: string, file: File, path?: string, extract = false) => {
     const fd = new FormData();

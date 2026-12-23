@@ -109,6 +109,19 @@ export default function Storage() {
     }
   };
 
+  const remove = async (f: StorageFile) => {
+    if (!active) return;
+    if (!window.confirm(`${f.path}을(를) 삭제할까요?\n\n저장소 안 .trash로 옮기므로 되돌릴 수 있습니다.`)) return;
+    setError('');
+    setDone('');
+    try {
+      await api.deleteStorageFile(active.name, f.path);
+      setDone(`삭제했습니다(.trash로 옮김): ${f.path}`);
+      if (picked?.path === f.path) setPicked(null);
+      listing.reload();
+    } catch (err) { setError((err as Error).message); }
+  };
+
   const left = (
     <>
       <div className="panel">
@@ -213,7 +226,7 @@ export default function Storage() {
                 ) : (
                   <div style={{ maxHeight: '55vh', overflow: 'auto' }}>
                     <table style={{ fontSize: 12 }}>
-                      <thead><tr><th>파일</th><th>크기</th><th>바뀐 때</th></tr></thead>
+                      <thead><tr><th>파일</th><th>크기</th><th>바뀐 때</th>{!active.read_only && <th />}</tr></thead>
                       <tbody>
                         {files.slice(0, MAX_LIST).map((f) => (
                           <tr key={f.path} onClick={() => setPicked(f)}
@@ -222,6 +235,12 @@ export default function Storage() {
                             <td className="mono" style={{ overflowWrap: 'anywhere' }}>{f.path}</td>
                             <td style={{ whiteSpace: 'nowrap' }}>{fmtSize(f.size)}</td>
                             <td style={{ whiteSpace: 'nowrap' }}>{new Date(f.mtime * 1000).toLocaleDateString()}</td>
+                            {!active.read_only && (
+                              <td>
+                                <button className="small danger"
+                                        onClick={(e) => { e.stopPropagation(); void remove(f); }}>삭제</button>
+                              </td>
+                            )}
                           </tr>
                         ))}
                       </tbody>
