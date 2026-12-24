@@ -2434,7 +2434,7 @@ def agent_toolsets(db: Session, key: ApiKey) -> list[tuple[str, list[dict], Call
 
 
 # 배포된 업무 앱 찾기 — 앱이 몇 개든 도구는 하나다(검색어·개수 상한으로 결과도 막는다).
-_AGENT_FIND_LIMIT = 20
+_AGENT_FIND_LIMIT = 50
 _AGENT_TOOLS = [{
     "name": "find",
     "description": (
