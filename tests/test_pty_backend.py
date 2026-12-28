@@ -5,12 +5,16 @@ sys.getwindowsversion()을 가짜로 세워 판정 자체를 확인한다 — �
 죽고(WebSocket은 101로 붙는다) 화면에는 "세션이 끝났습니다"만 남아서, 서버까지
 들어가 보기 전에는 원인을 알 수 없다.
 """
+import os
 from types import SimpleNamespace
 from unittest.mock import patch
 
 import pytest
 
 from app.services import pty_terminal
+
+# 실제 셸(/bin/sh·/bin/false)을 띄우는 검사 — 그 경로가 없는 윈도우에서는 건너뛴다.
+posix_shell = pytest.mark.skipif(os.name == "nt", reason="POSIX 셸 경로(/bin/sh)가 필요하다")
 
 
 def _windows(build: int):
@@ -78,6 +82,7 @@ class TestProbeReasonCodes:
     깨지므로, 사유를 값으로 주고 그 값을 여기서 고정한다.
     """
 
+    @posix_shell
     def test_shell_that_cannot_be_executed(self):
         info = pty_terminal.probe("/nonexistent-shell-xyz", "")
         assert info["ok"] is False
@@ -85,6 +90,7 @@ class TestProbeReasonCodes:
         # 127 = exec 실패. 스크립트가 이 값으로 "경로를 확인하라"를 가른다.
         assert info["exit_status"] == 127
 
+    @posix_shell
     def test_shell_that_exits_immediately(self):
         info = pty_terminal.probe("/bin/false", "")
         assert info["reason"] == pty_terminal.REASON_SHELL_EXITED
@@ -108,6 +114,7 @@ class TestProbeReasonCodes:
             info = pty_terminal.probe("/bin/sh", "")
         assert info["reason"] == pty_terminal.REASON_NO_BACKEND
 
+    @posix_shell
     def test_healthy_shell_has_no_reason(self):
         info = pty_terminal.probe("/bin/sh", "")
         assert info["ok"] is True

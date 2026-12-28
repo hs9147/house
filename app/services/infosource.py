@@ -671,6 +671,10 @@ def _browse(source_id: int, urls: list[str], headers: dict, origin: str, extra: 
                                      "html": page.content()})
                 except Exception as e:  # noqa: BLE001
                     rendered.append({"url": url, "error": str(e)[:200]})
+                    # 실패한 탭은 브라우저 오류 화면(chrome-error://)으로 넘어가는 중일 수 있다 — 그 이동이 다음
+                    # 화면 열기를 끊으므로(Edge 실측) 새 탭으로 바꾼다.
+                    page.close()
+                    page = context.new_page()
             failed = not headers and any(r.get("error") for r in rendered)
             if not headers:
                 context.tracing.stop(path=str(out_dir / TRACE_NAME) if failed else None)

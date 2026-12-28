@@ -490,7 +490,7 @@ def test_xlsx_without_a_sheet_name_does_not_invent_one(tmp_path):
 def test_plain_files_are_never_stripped(tmp_path):
     """공유 폴더에 있는 .md나 파이프가 든 csv를 벗기면 원문을 망가뜨린다."""
     path = tmp_path / "표.csv"
-    path.write_text("# 제목\n| 항목 | 금액 |\n|---|---|\n", encoding="utf-8")
+    path.write_text("# 제목\n| 항목 | 금액 |\n|---|---|\n", encoding="utf-8", newline="\n")  # Windows에서도 LF 그대로
     assert doctext.extract_text(path) == "# 제목\n| 항목 | 금액 |\n|---|---|\n"
 
 

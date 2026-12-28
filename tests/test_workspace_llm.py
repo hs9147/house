@@ -91,7 +91,7 @@ def _remote_project(tmp_path, monkeypatch, fresh_settings):
 
 def _committed_at(origin: Path, ref: str, rel: str) -> str:
     out = subprocess.run(["git", "show", f"{ref}:{rel}"], cwd=origin,
-                         capture_output=True, text=True, check=True)
+                         capture_output=True, text=True, encoding="utf-8", check=True)
     return out.stdout
 
 
