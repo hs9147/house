@@ -20,6 +20,7 @@ from ..models import (
     LlmProviderKind,
     Organization,
     Project,
+    UserAccount,
 )
 from ..schemas import (
     LlmProviderCreate,
@@ -27,7 +28,7 @@ from ..schemas import (
     LlmProviderUpdate,
     ReviewRequest,
 )
-from ..security import encrypt_value, require_admin, require_api_key
+from ..security import encrypt_value, require_admin, require_agent_key, require_api_key, viewer_org_ids
 from ..services import codemap as codemap_service
 from ..services import bedrock
 from ..services import llm as llm_service
@@ -328,6 +329,22 @@ def aws_models(profile: str, base_url: str = "", _: ApiKey = Depends(require_adm
 def list_providers(db: Session = Depends(get_db), _: ApiKey = Depends(require_api_key)):
     rows = db.execute(select(LlmProvider).order_by(LlmProvider.id)).scalars()
     return [_provider_out(p) for p in rows]
+
+
+@router.get("/llm/providers/available")
+def list_available_providers(db: Session = Depends(get_db), key: ApiKey = Depends(require_agent_key)):
+    """에이전트(GPilot·MCP 서버)가 /proxy/llm에 넘길 provider_id를 고르는 목록 — 개인 MCP 토큰·GPAX 로그인 토큰도 받는다.
+
+    거르는 규칙은 /proxy/llm과 같다(관리자는 전부, 아니면 전역 것과 소속 부서 전용 것). 접속 정보(base_url·AWS 프로필·
+    키 유무)는 싣지 않는다. is_default는 그 사람의 기본 LLM — 소속 부서가 정한 것이 먼저, 없으면 전역 기본값이다.
+    """
+    orgs = viewer_org_ids(db, key)
+    user = db.execute(select(UserAccount).where(UserAccount.email == key.name)).scalar_one_or_none()
+    default = llm_service.default_provider(db, user.organization_id if user else None)
+    rows = db.execute(select(LlmProvider).order_by(LlmProvider.id)).scalars()
+    return [{"id": p.id, "name": p.name, "model": p.model, "kind": _provider_out(p).kind,
+             "is_default": default is not None and p.id == default.id, "organization_id": p.organization_id}
+            for p in rows if key.is_admin or p.organization_id is None or p.organization_id in orgs]
 
 
 @router.post("/llm/providers/{provider_id}/default", response_model=LlmProviderOut)

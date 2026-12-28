@@ -210,6 +210,7 @@ def test_auth_me_accepts_api_wide_token_only(client):
     h = {"Authorization": f"Bearer {r.json()['access_token']}"}
     me = client.get("/paas/api/v1/auth/me", headers=h)
     assert me.status_code == 200 and me.json()["name"] == "alice@cho-fam.com"
+    assert client.get("/paas/api/v1/llm/providers/available", headers=h).status_code == 200  # GPilot의 LLM 고르기
     assert client.get("/paas/api/v1/projects", headers=h).status_code == 401  # 다른 콘솔 API는 여전히 막힌다
     assert client.get("/paas/api/v1/auth/me", headers={"Authorization": f"Bearer {personal}"}).status_code == 401
 

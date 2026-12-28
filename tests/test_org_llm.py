@@ -71,3 +71,19 @@ def test_gateway_refuses_another_departments_provider(monkeypatch):
     other = c.post(f"{API}/proxy/llm?provider_id={ids['b-bedrock']}", json=body, headers=headers)
     assert other.status_code == 403 and "부서 전용" in other.json()["detail"]
     assert c.post(f"{API}/proxy/llm?provider_id={ids['b-bedrock']}", json=body, headers=ADMIN).status_code == 200
+
+
+def test_agent_provider_list_matches_the_gateway_rule():
+    """에이전트용 목록(/llm/providers/available) — 게이트웨이가 받는 것만, 접속 정보 없이, 기본은 부서 것이 먼저."""
+    c, ids = _setup()
+    assert c.put(f"{API}/orgs/{ids['a']}/llm", json={"llm_provider_id": ids["a-bedrock"]}, headers=ADMIN).status_code == 200
+    with SessionLocal() as db:
+        token = issue_mcp_token(db, f"a-user-{ids['tag']}@example.com", "laptop", is_admin=False)
+    r = c.get(f"{API}/llm/providers/available", headers={"authorization": f"Bearer {token}"})
+    assert r.status_code == 200, r.text
+    mine = {p["id"]: p for p in r.json()}
+    assert ids["a-bedrock"] in mine and ids["global-llm"] in mine and ids["b-bedrock"] not in mine
+    assert mine[ids["a-bedrock"]]["is_default"] is True and mine[ids["global-llm"]]["is_default"] is False
+    assert set(mine[ids["a-bedrock"]]) == {"id", "name", "model", "kind", "is_default", "organization_id"}
+    # 관리자는 게이트웨이처럼 전부 본다
+    assert ids["b-bedrock"] in {p["id"] for p in c.get(f"{API}/llm/providers/available", headers=ADMIN).json()}
