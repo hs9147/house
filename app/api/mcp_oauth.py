@@ -32,7 +32,7 @@ _NO_STORE = {"Cache-Control": "no-store", "Pragma": "no-cache"}
 def _require_enabled() -> None:
     if not mcp_oauth.enabled():
         raise HTTPException(status_code=404, detail=(
-            "GPAX 로그인으로 MCP 연결이 꺼져 있습니다 — PAAS_OIDC_PROVIDER_ENABLED와 "
+            "GPAX 로그인으로 MCP 연결이 꺼져 있습니다 — PAAS_MCP_OAUTH_ENABLED·PAAS_OIDC_PROVIDER_ENABLED와 "
             "PAAS_PLATFORM_PUBLIC_URL이 필요합니다. 개인 MCP 토큰은 계속 쓸 수 있습니다."))
 
 

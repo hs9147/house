@@ -367,6 +367,29 @@ def require_agent_key(
         raise _with_oauth_challenge(e, request.url.path, presented=bool(token)) from None
 
 
+def require_profile_key(
+    request: Request,
+    x_api_key: str = Header(default=""),
+    authorization: str = Header(default=""),
+    db: Session = Depends(get_db),
+) -> ApiKey:
+    """/auth/me 전용 — 콘솔 인증에 더해 GPAX 로그인 MCP 액세스 토큰도 받는다(누구인지 묻는 것뿐).
+
+    MCP 서버(work-square 등)가 받은 그 토큰으로 사용자를 확인한다. 대상(aud) 검사는 그대로라 허브용
+    토큰은 여기서도 막히고, API 전체(/paas/api/v1)로 승인한 토큰만 통한다. 개인 MCP 토큰은 받지 않는다.
+    """
+    from .services import mcp_oauth  # noqa: PLC0415 — 순환 import 회피
+
+    token = x_api_key or (authorization[7:].strip() if authorization.lower().startswith("bearer ") else "")
+    if token and mcp_oauth.is_access_token(token):
+        try:
+            email, is_admin = mcp_oauth.verify(db, token, request.url.path)
+        except mcp_oauth.OAuthError as e:
+            raise HTTPException(status_code=401, detail=e.description) from e
+        return _noted(ApiKey(name=email, key_hash="", is_admin=is_admin))
+    return require_api_key(x_api_key=x_api_key, authorization=authorization, db=db)
+
+
 def _agent_subject(request: Request, token: str, x_api_key: str, authorization: str,
                    db: Session) -> ApiKey:
     from .services import mcp_oauth  # noqa: PLC0415 — 순환 import 회피

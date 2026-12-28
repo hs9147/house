@@ -91,7 +91,7 @@ node $HOME/.paas-mcp/paas-mcp.mjs install   # claude mcp add-json --scope user p
 
 | 환경변수 | 기본 | 뜻 |
 |---|---|---|
-| `PAAS_MCP_OAUTH_ENABLED` | `true` | 끄면 위 경로가 모두 404, 401에 Bearer 안내도 싣지 않는다 |
+| `PAAS_MCP_OAUTH_ENABLED` | `false` | 끄면 위 경로가 모두 404, 401에 Bearer 안내도 싣지 않는다 |
 | `PAAS_OIDC_PROVIDER_ENABLED` | — | 필요(같은 서명 키·로그인을 쓴다) |
 | `PAAS_PLATFORM_PUBLIC_URL` | — | 필요(메타데이터·aud가 이 주소로 만들어진다) |
 

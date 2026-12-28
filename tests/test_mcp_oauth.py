@@ -195,6 +195,25 @@ def test_full_flow_then_mcp_works_and_console_api_does_not(client):
                       headers={"Authorization": f"Bearer {tok['access_token']}"}).status_code == 401
 
 
+def test_auth_me_accepts_api_wide_token_only(client):
+    """MCP 서버(work-square 등)가 받은 토큰으로 사용자를 확인한다 — API 전체로 승인한 토큰만, 그것도 /auth/me만."""
+    session = _login(client)
+    cid = _register(client)
+    api = f"{BASE}/paas/api/v1"
+    code = _approve(client, cid, resource=api)
+    r = client.post("/paas/oauth/token", data={
+        "grant_type": "authorization_code", "code": code, "redirect_uri": REDIRECT,
+        "client_id": cid, "code_verifier": VERIFIER, "resource": api})
+    assert r.status_code == 200, r.text
+    personal = client.post("/paas/api/v1/mcp/tokens", headers={"x-api-key": session}, json={"label": "pc"}).json()["token"]
+    client.cookies.clear()
+    h = {"Authorization": f"Bearer {r.json()['access_token']}"}
+    me = client.get("/paas/api/v1/auth/me", headers=h)
+    assert me.status_code == 200 and me.json()["name"] == "alice@cho-fam.com"
+    assert client.get("/paas/api/v1/projects", headers=h).status_code == 401  # 다른 콘솔 API는 여전히 막힌다
+    assert client.get("/paas/api/v1/auth/me", headers={"Authorization": f"Bearer {personal}"}).status_code == 401
+
+
 def test_loopback_port_may_differ(client):
     _login(client)
     cid = _register(client)

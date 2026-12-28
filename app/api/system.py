@@ -30,6 +30,7 @@ from ..security import (
     issue_session_token,
     require_admin,
     require_api_key,
+    require_profile_key,
     resolve_token,
     rotate_token,
     validate_email_domain,
@@ -217,7 +218,7 @@ def toggle_scheduled_job(
 @router.get("/auth/me")
 def get_current_user_profile(
     db: Session = Depends(get_db),
-    key: ApiKey = Depends(require_api_key),
+    key: ApiKey = Depends(require_profile_key),
 ):
     settings = get_settings()
     user = db.execute(select(UserAccount).where(UserAccount.email == key.name)).scalar_one_or_none()
