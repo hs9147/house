@@ -212,7 +212,11 @@ def authenticate_bearer(token: str) -> ApiKey:
     if mcp_oauth.is_access_token(token):
         # MCP 액세스 토큰은 MCP 밖(콘솔·배포 API)에서 받지 않는다 — 개인 MCP 토큰과 같은 울타리.
         raise HTTPException(status_code=401, detail="MCP 전용 토큰입니다 — MCP 주소에서만 쓸 수 있습니다.")
-    key, expected_issuer = _verification_key_and_issuer(token)
+    try:
+        # 키를 고르다가도 토큰을 읽는다(JWKS의 kid) — 깨진 값이면 여기서 나므로 401로 돌린다.
+        key, expected_issuer = _verification_key_and_issuer(token)
+    except jwt.PyJWTError as e:
+        raise HTTPException(status_code=401, detail=f"invalid bearer token: {e}")
     try:
         options = {"verify_aud": bool(settings.oidc_audience)}
         payload = jwt.decode(

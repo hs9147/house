@@ -214,6 +214,14 @@ def test_auth_me_accepts_api_wide_token_only(client):
     assert client.get("/paas/api/v1/auth/me", headers={"Authorization": f"Bearer {personal}"}).status_code == 401
 
 
+def test_malformed_bearer_is_401_not_500(client, monkeypatch):
+    """점이 둘인 깨진 값(JWT 모양만)은 서버 오류가 아니라 401이다 — 운영처럼 발급자가 설정돼 있어도."""
+    monkeypatch.setenv("PAAS_OIDC_ISSUER", "http://localhost:7000/paas")
+    get_settings.cache_clear()
+    r = client.get("/paas/api/v1/auth/me", headers={"Authorization": "Bearer a.b.c"})
+    assert r.status_code == 401, r.text
+
+
 def test_loopback_port_may_differ(client):
     _login(client)
     cid = _register(client)
