@@ -113,11 +113,14 @@ export default function McpAccessModal({ onClose }: { onClose: () => void }) {
             <>
               <h3 style={{ fontSize: 14, margin: '12px 0 6px' }}>① 연결할 서버와 토큰</h3>
               {issued ? (
+                <>
                 <p style={{ fontSize: 12, margin: '4px 0' }}>
                   <span className="status ok">발급됨</span> 「{label}」 — 아래 설정에 실제 토큰을 채웠습니다.{' '}
                   <b>이 창을 닫으면 토큰을 다시 볼 수 없습니다</b> — 잃으면 새로 발급하고 쓰던 것을 폐기하세요.{' '}
                   <button className="small secondary" onClick={() => setIssued(null)}>다른 토큰 발급</button>
                 </p>
+                <CodeBlock title="토큰" text={issued.token} icon />
+                </>
               ) : (
                 <>
                   <div className="row" style={{ gap: 12, alignItems: 'flex-end', flexWrap: 'wrap' }}>
@@ -274,9 +277,20 @@ function Step({ n, title, children }: { n: number; title: string; children: Reac
   );
 }
 
+/** 복사 아이콘(겹친 두 장) — 아이콘 묶음을 들이지 않고 이 자리에서만 쓴다. */
+function CopyIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
+         strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ verticalAlign: 'middle' }}>
+      <rect x="9" y="9" width="13" height="13" rx="2" />
+      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+    </svg>
+  );
+}
+
 /** 붙여 넣을 것 — 제목(있으면 위에)·내용·복사(덩어리 오른쪽 위 모서리). 평문 http에서도 되는 길로 복사하고 결과를
  *  버튼 글자로 잠깐 알린다 — 버튼이 덩어리 위에 혼자 한 줄을 차지하지 않게. */
-function CodeBlock({ title, text }: { title?: string; text: string }) {
+function CodeBlock({ title, text, icon }: { title?: string; text: string; icon?: boolean }) {
   const [done, setDone] = useState<'' | 'ok' | 'fail'>('');
   const copy = async () => {
     setDone((await copyText(text)) ? 'ok' : 'fail');
@@ -289,11 +303,11 @@ function CodeBlock({ title, text }: { title?: string; text: string }) {
         <pre className="mono" style={{ background: '#090d16', color: '#e0e0e0', padding: '10px 64px 10px 10px', borderRadius: 8, fontSize: 12,
                                        margin: 0, maxHeight: 220, overflow: 'auto', whiteSpace: 'pre-wrap',
                                        wordBreak: 'break-all' }}>{text}</pre>
-        <button className="small secondary" onClick={() => void copy()}
-                title={done === 'fail' ? '복사하지 못했습니다 — 직접 선택해 복사하세요' : undefined}
+        <button className="small secondary" onClick={() => void copy()} aria-label="복사"
+                title={done === 'fail' ? '복사하지 못했습니다 — 직접 선택해 복사하세요' : icon ? '복사' : undefined}
                 // 코드 블록이 두 테마 모두 어두우니 버튼도 어두운 바탕용 색으로 고정(라이트의 secondary는 어두운 글자)
                 style={{ position: 'absolute', top: 6, right: 6, background: 'rgba(255,255,255,0.12)', color: '#e0e0e0' }}>
-          {done === 'ok' ? '복사됨' : done === 'fail' ? '직접 복사' : '복사'}
+          {icon && !done ? <CopyIcon /> : done === 'ok' ? '복사됨' : done === 'fail' ? '직접 복사' : '복사'}
         </button>
       </div>
     </div>
